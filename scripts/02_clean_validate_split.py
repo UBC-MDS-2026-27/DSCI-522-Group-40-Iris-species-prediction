@@ -1,10 +1,11 @@
 
-"""Clean the Iris dataset and split it into training and test sets."""
+"""Clean, validate, and split the Iris dataset into training and test sets."""
 
 import os
 
 import click
 import pandas as pd
+import pointblank as pb
 from sklearn.model_selection import train_test_split
 
 
@@ -42,8 +43,62 @@ def main(input_path, output_dir, test_size, seed):
         "species",
     ]
 
+    # Check 1: Validate the raw data file format.
+    with open(input_path, "r") as f:
+        lines = f.read().strip().splitlines()
+
+    for line in lines:
+        if len(line.split(",")) != 5 and line.strip():
+            raise ValueError(
+                "Invalid file format: expected five comma-separated fields."
+            )
+
     iris = pd.read_csv(input_path, header=None, names=column_names)
 
+    # Check 2: Validate column names.
+    expected_columns = [
+        "sepal_length",
+        "sepal_width",
+        "petal_length",
+        "petal_width",
+        "species",
+    ]
+
+    if list(iris.columns) != expected_columns:
+        raise ValueError("The dataset does not contain the expected column names.")
+
+    # Check 3: Check for empty observations.
+    if iris.empty or iris.isna().all(axis=1).any():
+        raise ValueError("The dataset contains no data or has empty observations.")
+
+    if any(not line.strip() for line in lines):
+        raise ValueError("The dataset contains an empty observation.")
+
+    # Check 4: Validate missingness in all columns.
+    validation = (
+        pb.Validate(data=iris)
+        .col_vals_not_null(columns=column_names)
+        .interrogate()
+    )
+
+    validation.assert_passing()
+
+    # Check 5: Validate column data types.
+    numeric_columns = [
+        "sepal_length",
+        "sepal_width",
+        "petal_length",
+        "petal_width",
+    ]
+
+    for column in numeric_columns:
+        if not pd.api.types.is_numeric_dtype(iris[column]):
+            raise ValueError(f"{column} must contain numeric values.")
+
+    if not iris["species"].map(lambda value: isinstance(value, str)).all():
+        raise ValueError("The species column must contain strings.")
+
+    # Clean the dataset.
     iris = iris.dropna(how="all")
     iris["species"] = iris["species"].str.replace("Iris-", "", regex=False)
 
@@ -51,6 +106,7 @@ def main(input_path, output_dir, test_size, seed):
 
     iris.to_csv(os.path.join(output_dir, "iris_clean.csv"), index=False)
 
+    # Create stratified training and test sets.
     train_df, test_df = train_test_split(
         iris,
         test_size=test_size,
