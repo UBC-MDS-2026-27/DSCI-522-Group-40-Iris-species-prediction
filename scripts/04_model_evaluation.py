@@ -45,9 +45,7 @@ def main(train_path, test_path, output_dir, seed):
 
     models = {
         "Dummy (most frequent)": DummyClassifier(strategy="most_frequent"),
-        "k-nearest neighbours": make_pipeline(
-            StandardScaler(), KNeighborsClassifier()
-        ),
+        "k-nearest neighbours": make_pipeline(StandardScaler(), KNeighborsClassifier()),
         "Logistic regression": make_pipeline(
             StandardScaler(), LogisticRegression(max_iter=1000, random_state=seed)
         ),
@@ -55,9 +53,7 @@ def main(train_path, test_path, output_dir, seed):
 
     cv_rows = []
     for name, model in models.items():
-        scores = cross_validate(
-            model, X_train, y_train, cv=5, return_train_score=True
-        )
+        scores = cross_validate(model, X_train, y_train, cv=5, return_train_score=True)
         cv_rows.append(
             {
                 "Model": name,
