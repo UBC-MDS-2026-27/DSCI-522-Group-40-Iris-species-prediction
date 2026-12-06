@@ -102,39 +102,62 @@ docker compose exec analysis-env uv run python -c "import pandas, sklearn, altai
 ```
 ## Reproducing the Analysis
 
-After starting the Docker environment, render the Quarto report from the repository's root directory:
+Open a terminal in the repository root and run the commands below in order
+after pulling the project image. Each command runs in a temporary Docker
+container and saves its outputs in the local repository.
+
+### Download the raw data
 
 ```bash
-docker compose exec analysis-env uv run quarto render analysis/iris-species-prediction.qmd --to html
+docker compose run --rm analysis-env uv run python scripts/download_data.py \
+  --url=https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data \
+  --write-to=data/raw/iris.data
 ```
 
-This executes the analysis inside the Docker container and generates the HTML report at `analysis/iris-species-prediction.html`.
-
-To view the report on macOS, run:
+### Clean, validate, and split the data
 
 ```bash
-open analysis/iris-species-prediction.html
+docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py \
+  --input-path=data/raw/iris.data \
+  --output-dir=data/processed \
+  --test-size=0.3 \
+  --seed=522
 ```
 
-On Windows, open the report using PowerShell:
+This creates the cleaned dataset and the stratified training and test sets.
 
-```powershell
-Start-Process analysis/iris-species-prediction.html
+### Generate exploratory results
+
+```bash
+docker compose run --rm analysis-env uv run python scripts/03_eda.py \
+  --input-path=data/processed/iris_train.csv \
+  --output-dir=results
 ```
 
-The report includes exploratory visualizations, cross-validation results, and final model evaluation.
+This saves two plots and a summary statistics table in `results/`.
 
-Running the report in a temporary container
+### Train and evaluate the models
 
-Alternatively, you can render the report using a temporary Docker container:
+```bash
+docker compose run --rm analysis-env uv run python scripts/04_model_evaluation.py \
+  --train-path=data/processed/iris_train.csv \
+  --test-path=data/processed/iris_test.csv \
+  --output-dir=results \
+  --seed=522
+```
 
-docker compose run --rm analysis-env uv run quarto render analysis/iris-species-prediction.qmd --to html
+This saves `cv_results.csv`, `test_metrics.csv`, and `confusion_matrix.csv`
+in `results/`.
 
-The --rm flag automatically removes the temporary container after the command finishes, so you do not need to manually remove it.
+### Render the report
 
-This differs from docker compose up -d, which starts a persistent container that you can stop and remove later using docker compose down.
+```bash
+docker compose run --rm analysis-env uv run quarto render \
+  analysis/iris-species-prediction.qmd --to html
+```
 
-For additional development instructions, see [CONTRIBUTING.md](CONTRIBUTING.md).
+Open `analysis/iris-species-prediction.html` in your browser to view the report.
+For development instructions, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Stopping the Docker Environment
 
@@ -183,9 +206,23 @@ The results suggest that sepal and petal measurements can be used to distinguish
 │       └── iris_test.csv
 ├── docs/
 │   └── index.html
+├── results/
+│   ├── feature_distributions.png
+│   ├── petal_scatterplot.png
+│   ├── summary_statistics.csv
+│   ├── cv_results.csv
+│   ├── test_metrics.csv
+│   └── confusion_matrix.csv
+├── scripts/
+│   ├── download_data.py
+│   ├── 02_clean_validate_split.py
+│   ├── 03_eda.py
+│   └── 04_model_evaluation.py
 ├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
+├── Dockerfile
 ├── LICENSE.md
+├── docker-compose.yml
 ├── .gitignore
 ├── .python-version
 ├── pyproject.toml
@@ -193,7 +230,7 @@ The results suggest that sepal and petal measurements can be used to distinguish
 └── README.md
 ```
 
-The `docs/` directory contains the HTML report published through GitHub Pages.
+This layout shows the project after running the workflow. The scripts save processed data in `data/processed/` and figures and tables in `results/`. Quarto uses those outputs to generate the report, and `docs/index.html` is the published copy served by GitHub Pages.
 
 
 ## Published Report
