@@ -1,4 +1,3 @@
-
 """Clean, validate, and split the Iris dataset into training and test sets."""
 
 import os
@@ -76,9 +75,7 @@ def main(input_path, output_dir, test_size, seed):
 
     # Check 4: Validate missingness in all columns.
     validation = (
-        pb.Validate(data=iris)
-        .col_vals_not_null(columns=column_names)
-        .interrogate()
+        pb.Validate(data=iris).col_vals_not_null(columns=column_names).interrogate()
     )
 
     validation.assert_passing()
@@ -154,9 +151,7 @@ def main(input_path, output_dir, test_size, seed):
 
     combined = pd.concat([train_df[numeric_columns], species_encoded], axis=1)
 
-    target_correlations = combined.corr().loc[
-        numeric_columns, species_encoded.columns
-    ]
+    target_correlations = combined.corr().loc[numeric_columns, species_encoded.columns]
 
     # A threshold of 0.99 detects nearly perfect correlations
     # without flagging the expected strong correlations in the Iris data.
