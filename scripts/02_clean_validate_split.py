@@ -139,10 +139,6 @@ def main(input_path, output_dir, test_size, seed):
     if not (species_counts == 50).all():
         raise ValueError("Expected 50 observations for each Iris species.")
 
-    os.makedirs(output_dir, exist_ok=True)
-
-    iris.to_csv(os.path.join(output_dir, "iris_clean.csv"), index=False)
-
     # Create stratified training and test sets.
     train_df, test_df = train_test_split(
         iris,
@@ -151,6 +147,40 @@ def main(input_path, output_dir, test_size, seed):
         random_state=seed,
     )
 
+    # Check 10: Detect anomalous feature-target correlations.
+    # Encode each species as a binary indicator for Pearson correlation.
+    # Use training data only to avoid data leakage.
+    species_encoded = pd.get_dummies(train_df["species"], dtype=int)
+
+    combined = pd.concat([train_df[numeric_columns], species_encoded], axis=1)
+
+    target_correlations = combined.corr().loc[
+        numeric_columns, species_encoded.columns
+    ]
+
+    # A threshold of 0.99 detects nearly perfect correlations
+    # without flagging the expected strong correlations in the Iris data.
+    if (target_correlations.abs() >= 0.99).any().any():
+        raise ValueError("Anomalous feature-target correlation detected.")
+
+    # Check 11: Detect anomalous feature-feature correlations.
+    # Calculate correlations using training data only.
+    feature_correlations = train_df[numeric_columns].corr()
+
+    # Compare different features, excluding self-correlations.
+    for column in numeric_columns:
+        for other_column in numeric_columns:
+            if column != other_column:
+                if abs(feature_correlations.loc[column, other_column]) >= 0.99:
+                    raise ValueError(
+                        f"Anomalous correlation between "
+                        f"{column} and {other_column}."
+                    )
+
+    # Save the datasets after all validation checks have passed.
+    os.makedirs(output_dir, exist_ok=True)
+
+    iris.to_csv(os.path.join(output_dir, "iris_clean.csv"), index=False)
     train_df.to_csv(os.path.join(output_dir, "iris_train.csv"), index=False)
     test_df.to_csv(os.path.join(output_dir, "iris_test.csv"), index=False)
 
