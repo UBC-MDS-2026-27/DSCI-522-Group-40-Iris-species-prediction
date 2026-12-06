@@ -102,6 +102,43 @@ def main(input_path, output_dir, test_size, seed):
     iris = iris.dropna(how="all")
     iris["species"] = iris["species"].str.replace("Iris-", "", regex=False)
 
+    # Check 6: Detect duplicate observations.
+    duplicate_count = iris.duplicated().sum()
+
+    if duplicate_count > 0:
+        print(
+            f"Warning: {duplicate_count} duplicate observations detected. "
+            "Duplicates are retained because different flowers may have "
+            "identical recorded measurements."
+        )
+
+    # Check 7: Validate measurement ranges.
+    # Use ranges wider than the observed measurements to detect
+    # unusually large, small, or invalid values.
+    validation = (
+        pb.Validate(data=iris)
+        .col_vals_between(columns="sepal_length", left=3, right=10)
+        .col_vals_between(columns="sepal_width", left=1, right=6)
+        .col_vals_between(columns="petal_length", left=0.5, right=9)
+        .col_vals_between(columns="petal_width", left=0.05, right=4)
+        .interrogate()
+    )
+
+    validation.assert_passing()
+
+    # Check 8: Validate species categories.
+    expected_species = {"setosa", "versicolor", "virginica"}
+
+    if set(iris["species"]) != expected_species:
+        raise ValueError("The dataset contains incorrect species categories.")
+
+    # Check 9: Validate the expected target distribution.
+    # The original Iris dataset contains 50 observations per species.
+    species_counts = iris["species"].value_counts()
+
+    if not (species_counts == 50).all():
+        raise ValueError("Expected 50 observations for each Iris species.")
+
     os.makedirs(output_dir, exist_ok=True)
 
     iris.to_csv(os.path.join(output_dir, "iris_clean.csv"), index=False)
