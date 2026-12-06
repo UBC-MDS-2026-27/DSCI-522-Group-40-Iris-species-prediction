@@ -1,0 +1,4 @@
+species,sepal_length_mean,sepal_length_std,sepal_width_mean,sepal_width_std,petal_length_mean,petal_length_std,petal_width_mean,petal_width_std
+setosa,5.0,0.34,3.44,0.41,1.44,0.19,0.23,0.09
+versicolor,5.91,0.5,2.77,0.32,4.24,0.44,1.33,0.21
+virginica,6.53,0.57,2.97,0.35,5.49,0.48,2.04,0.27
