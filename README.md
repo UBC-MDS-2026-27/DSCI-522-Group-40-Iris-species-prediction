@@ -181,6 +181,17 @@ If rendering the report inside Docker fails with `OSError: [Errno 35] Resource d
 Right-click the project folder in Finder, select **Download Now** or **Keep Downloaded**, and retry the rendering command once the files are available locally.
 
 This solution was successfully tested during reproducibility testing on macOS.
+
+### Docker port 2222 is already allocated
+
+If `docker compose up -d` fails because port 2222 is already allocated, another Docker container may already be using that port.
+
+1. Run `docker ps` to identify the container using port 2222.
+2. If the container is no longer needed, stop it using `docker stop <container_id>`.
+3. Retry `docker compose up -d`.
+
+This issue was encountered and successfully resolved during reproducibility testing on macOS.
+
 ## Results
 
 The logistic regression model achieved approximately **97.8% accuracy** on the held-out test set, correctly classifying 44 out of 45 observations.
