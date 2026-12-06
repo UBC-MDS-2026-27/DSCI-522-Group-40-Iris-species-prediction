@@ -66,7 +66,7 @@ The Docker Compose configuration also requires a Git configuration file at ~/.gi
 
 ### Clone the repository
 
-Open Terminal and run:
+Open a terminal (Terminal on macOS, or PowerShell or Git Bash on Windows) and run:
 
 ```bash
 git clone https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction.git
@@ -106,22 +106,19 @@ Open a terminal in the repository root and run the commands below in order
 after pulling the project image. Each command runs in a temporary Docker
 container and saves its outputs in the local repository.
 
+Each command is written on a single line so it works in macOS Terminal,
+Git Bash, and Windows PowerShell.
+
 ### Download the raw data
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/download_data.py \
-  --url=https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data \
-  --write-to=data/raw/iris.data
+docker compose run --rm analysis-env uv run python scripts/download_data.py --url=https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data --write-to=data/raw/iris.data
 ```
 
 ### Clean, validate, and split the data
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py \
-  --input-path=data/raw/iris.data \
-  --output-dir=data/processed \
-  --test-size=0.3 \
-  --seed=522
+docker compose run --rm analysis-env uv run python scripts/02_clean_validate_split.py --input-path=data/raw/iris.data --output-dir=data/processed --test-size=0.3 --seed=522
 ```
 
 This creates the cleaned dataset and the stratified training and test sets.
@@ -129,9 +126,7 @@ This creates the cleaned dataset and the stratified training and test sets.
 ### Generate exploratory results
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/03_eda.py \
-  --input-path=data/processed/iris_train.csv \
-  --output-dir=results
+docker compose run --rm analysis-env uv run python scripts/03_eda.py --input-path=data/processed/iris_train.csv --output-dir=results
 ```
 
 This saves two plots and a summary statistics table in `results/`.
@@ -139,11 +134,7 @@ This saves two plots and a summary statistics table in `results/`.
 ### Train and evaluate the models
 
 ```bash
-docker compose run --rm analysis-env uv run python scripts/04_model_evaluation.py \
-  --train-path=data/processed/iris_train.csv \
-  --test-path=data/processed/iris_test.csv \
-  --output-dir=results \
-  --seed=522
+docker compose run --rm analysis-env uv run python scripts/04_model_evaluation.py --train-path=data/processed/iris_train.csv --test-path=data/processed/iris_test.csv --output-dir=results --seed=522
 ```
 
 This saves `cv_results.csv`, `test_metrics.csv`, and `confusion_matrix.csv`
@@ -152,11 +143,11 @@ in `results/`.
 ### Render the report
 
 ```bash
-docker compose run --rm analysis-env uv run quarto render \
-  analysis/iris-species-prediction.qmd --to html
+docker compose run --rm analysis-env uv run quarto render analysis/iris-species-prediction.qmd --to html
 ```
 
 Open `analysis/iris-species-prediction.html` in your browser to view the report.
+
 For development instructions, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Stopping the Docker Environment
