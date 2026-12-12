@@ -1,11 +1,15 @@
 """Clean, validate, and split the Iris dataset into training and test sets."""
 
 import os
+import sys
 
 import click
 import pandas as pd
 import pointblank as pb
 from sklearn.model_selection import train_test_split
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src.validate_class_counts import validate_class_counts
 
 
 @click.command()
@@ -33,7 +37,13 @@ from sklearn.model_selection import train_test_split
     default=522,
     help="Random seed for reproducibility.",
 )
-def main(input_path, output_dir, test_size, seed):
+@click.option(
+    "--expected-count",
+    type=click.IntRange(min=1),
+    default=50,
+    help="Expected number of observations per Iris species.",
+)
+def main(input_path, output_dir, test_size, seed, expected_count):
     column_names = [
         "sepal_length",
         "sepal_width",
@@ -123,18 +133,8 @@ def main(input_path, output_dir, test_size, seed):
 
     validation.assert_passing()
 
-    # Check 8: Validate species categories.
-    expected_species = {"setosa", "versicolor", "virginica"}
-
-    if set(iris["species"]) != expected_species:
-        raise ValueError("The dataset contains incorrect species categories.")
-
-    # Check 9: Validate the expected target distribution.
-    # The original Iris dataset contains 50 observations per species.
-    species_counts = iris["species"].value_counts()
-
-    if not (species_counts == 50).all():
-        raise ValueError("Expected 50 observations for each Iris species.")
+    # Checks 8 and 9: Validate species categories and class counts.
+    validate_class_counts(iris, expected_count=expected_count)
 
     # Create stratified training and test sets.
     train_df, test_df = train_test_split(
