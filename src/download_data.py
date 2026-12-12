@@ -26,3 +26,17 @@ def download_data(url, write_to):
     requests.HTTPError
         If the server returns an error status code.
     """
+
+    if not url.startswith(("http://", "https://")):
+    raise ValueError("url must start with 'http://' or 'https://'.")
+
+    response = requests.get(url, timeout=30)
+    response.raise_for_status()
+
+    if len(response.content) == 0:
+        raise ValueError("The downloaded file is empty.")
+
+    with open(write_to, "wb") as f:
+        f.write(response.content)
+
+    return len(response.content)
