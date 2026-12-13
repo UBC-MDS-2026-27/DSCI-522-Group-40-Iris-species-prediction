@@ -37,3 +37,34 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
 - **@Lindalab:** Include precision, recall, and F1-score for each species.
 - **@yuvrajwalia23:** Use unrounded cross-validation scores for model selection.
 - **@lsfe9:** Add automated tests for model evaluation.
+### Implementation of peer review feedback
+
+#### Data cleaning and validation
+
+- **Configurable class counts:** Extracted the class-count validation logic into a reusable function and made the expected number of observations per species configurable, with a default of 50. Added six automated unit tests, all of which passed in Docker.
+  - Reviewer: @yuvrajwalia23
+  - Contributor: @ParvaFarsani
+  - Pull request: [#103](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/103)
+  - Status: Awaiting merge.
+
+- **Blank-row validation:** Improved validation to detect leading, internal, and multiple trailing blank rows. One trailing blank line is intentionally allowed to maintain compatibility with the original UCI Iris dataset. Added six automated integration tests, all of which passed in Docker.
+  - Reviewer: @yuvrajwalia23
+  - Contributor: @ParvaFarsani
+  - Pull request: [#104](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/104)
+  - Status: Awaiting merge.
+
+#### Data download and computational environment
+
+- **Automated testing environment:** Added pytest to the project dependencies and updated the Docker environment to support automated testing.
+  - Supports automated testing feedback from @adnan-ali-syed and @lsfe9.
+  - Contributor: @cfigue09
+  - Pull request: [#99](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/99)
+  - Status: Merged.
+
+#### Model evaluation
+
+- **Model selection and automated testing:** Extracted model selection into a reusable function that compares unrounded cross-validation scores and uses lower standard deviation to break exact ties. Added four automated tests.
+  - Reviewers: @yuvrajwalia23 and @lsfe9
+  - Contributor: @AlexHe03
+  - Pull request: [#109](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/109)
+  - Status: Awaiting merge.
