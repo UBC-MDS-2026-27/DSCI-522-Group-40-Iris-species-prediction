@@ -44,7 +44,11 @@ def main(input_path, output_dir, test_size, seed):
 
     # Check 1: Validate the raw data file format.
     with open(input_path, "r") as f:
-        lines = f.read().strip().splitlines()
+        lines = f.read().splitlines()
+
+    # Allow one trailing blank line present in the original UCI dataset.
+    if lines and not lines[-1].strip():
+        lines.pop()
 
     for line in lines:
         if len(line.split(",")) != 5 and line.strip():
