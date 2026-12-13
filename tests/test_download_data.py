@@ -4,9 +4,7 @@ import pytest
 
 from src.download_data import download_data
 
-IRIS_URL = (
-    "https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data"
-)
+IRIS_URL = "https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data"
 
 
 def test_download_data_returns_number_of_bytes(tmp_path):
@@ -34,6 +32,7 @@ def test_download_data_rejects_invalid_url(tmp_path):
     output_file = tmp_path / "iris.data"
     with pytest.raises(ValueError):
         download_data("not-a-url", str(output_file))
+
 
 def test_download_data_creates_missing_folder(tmp_path):
     output_file = tmp_path / "new_folder" / "iris.data"
