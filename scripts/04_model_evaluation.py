@@ -1,5 +1,5 @@
 """Train and evaluate classifiers on the Iris dataset."""
-
+import sys
 from pathlib import Path
 
 import click
@@ -13,6 +13,9 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import accuracy_score
 
+# Allow this script to import from src when run directly.
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+from src.select_best_model import select_best_model
 
 @click.command()
 @click.option(
@@ -65,12 +68,7 @@ def main(train_path, test_path, output_dir, seed):
 
     cv_results = pd.DataFrame(cv_rows)
 
-    # Break ties at the report's three-decimal precision by choosing
-    # the model with the lower standard deviation across folds.
-    validation_accuracy = cv_results["Mean validation accuracy"].round(3)
-    tied_models = cv_results.loc[validation_accuracy == validation_accuracy.max()]
-    best_row = tied_models["SD validation accuracy"].idxmin()
-    best_model_name = cv_results.loc[best_row, "Model"]
+    best_model_name = select_best_model(cv_results)
 
     final_model = models[best_model_name].fit(X_train, y_train)
     predictions = final_model.predict(X_test)
