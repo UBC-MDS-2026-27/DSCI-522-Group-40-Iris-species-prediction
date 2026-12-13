@@ -100,6 +100,7 @@ You can also verify the main Python dependencies:
 ```bash
 docker compose exec analysis-env uv run python -c "import pandas, sklearn, altair; print('All packages installed successfully!')"
 ```
+
 ## Running the Analysis
 
 Run the commands below from the repository root after pulling the project image with `docker compose pull`. Each command runs in a temporary Docker container, and each one is written on a single line so it works in macOS Terminal, Git Bash, and Windows PowerShell.
