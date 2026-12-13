@@ -1,5 +1,7 @@
 """Function to download a data file from a URL."""
 
+import os
+
 import requests
 
 
@@ -12,6 +14,7 @@ def download_data(url, write_to):
         URL of the file to download. Must start with "http://" or "https://".
     write_to : str
         Path, including the file name, where the file will be saved.
+        The destination folder is created if it does not exist.
 
     Returns
     -------
@@ -34,6 +37,10 @@ def download_data(url, write_to):
 
     if len(response.content) == 0:
         raise ValueError("The downloaded file is empty.")
+
+    folder = os.path.dirname(write_to)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
 
     with open(write_to, "wb") as f:
         f.write(response.content)

@@ -34,3 +34,8 @@ def test_download_data_rejects_invalid_url(tmp_path):
     output_file = tmp_path / "iris.data"
     with pytest.raises(ValueError):
         download_data("not-a-url", str(output_file))
+
+def test_download_data_creates_missing_folder(tmp_path):
+    output_file = tmp_path / "new_folder" / "iris.data"
+    download_data(IRIS_URL, str(output_file))
+    assert output_file.exists()
