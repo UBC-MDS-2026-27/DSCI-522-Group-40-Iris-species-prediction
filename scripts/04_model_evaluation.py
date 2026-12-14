@@ -1,4 +1,5 @@
 """Train and evaluate classifiers on the Iris dataset."""
+import json
 import sys
 from pathlib import Path
 
@@ -7,11 +8,11 @@ import pandas as pd
 
 from sklearn.dummy import DummyClassifier
 from sklearn.linear_model import LogisticRegression
-from sklearn.model_selection import cross_validate
+from sklearn.model_selection import GridSearchCV
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 
 # Allow this script to import from src when run directly.
 sys.path.append(str(Path(__file__).resolve().parents[1]))
@@ -54,15 +55,43 @@ def main(train_path, test_path, output_dir, seed):
         ),
     }
 
+    param_grids = {
+        "Dummy (most frequent)": {},
+        "k-nearest neighbours": {
+            "kneighborsclassifier__n_neighbors": [3, 5, 7, 9, 11],
+            "kneighborsclassifier__weights": ["uniform", "distance"],
+        },
+        "Logistic regression": {
+            "logisticregression__C": [0.01, 0.1, 1, 10, 100],
+        },
+    }
+
     cv_rows = []
+    best_params_by_model = {}
+
     for name, model in models.items():
-        scores = cross_validate(model, X_train, y_train, cv=5, return_train_score=True)
+        search = GridSearchCV(
+            model,
+            param_grids[name],
+            cv=5,
+            scoring="accuracy",
+            return_train_score=True,
+            refit=False,
+        )
+        search.fit(X_train, y_train)
+        best_params_by_model[name] = search.best_params_
+        scores = search.cv_results_
+        best_index = search.best_index_
+
         cv_rows.append(
             {
                 "Model": name,
-                "Mean train accuracy": scores["train_score"].mean(),
-                "Mean validation accuracy": scores["test_score"].mean(),
-                "SD validation accuracy": scores["test_score"].std(),
+                "Mean train accuracy": scores["mean_train_score"][best_index],
+                "Mean validation accuracy": search.best_score_,
+                "SD validation accuracy": scores["std_test_score"][best_index],
+                "Selected hyperparameters": json.dumps(
+                    search.best_params_, sort_keys=True
+                ),
             }
         )
 
@@ -70,8 +99,24 @@ def main(train_path, test_path, output_dir, seed):
 
     best_model_name = select_best_model(cv_results)
 
-    final_model = models[best_model_name].fit(X_train, y_train)
+    final_model = models[best_model_name].set_params(
+        **best_params_by_model[best_model_name]
+    )
+    final_model.fit(X_train, y_train)
     predictions = final_model.predict(X_test)
+    species = final_model.classes_
+    precision, recall, f1, support = precision_recall_fscore_support(
+        y_test, predictions, labels=species, zero_division=0
+    )
+    species_metrics = pd.DataFrame(
+        {
+            "Species": species,
+            "Precision": precision,
+            "Recall": recall,
+            "F1-score": f1,
+            "Support": support,
+        }
+    )
 
     test_metrics = pd.DataFrame(
         [{"Model": best_model_name, "Accuracy": accuracy_score(y_test, predictions)}]
@@ -87,6 +132,7 @@ def main(train_path, test_path, output_dir, seed):
     cv_results.to_csv(output_dir / "cv_results.csv", index=False)
     test_metrics.to_csv(output_dir / "test_metrics.csv", index=False)
     confusion.to_csv(output_dir / "confusion_matrix.csv")
+    species_metrics.to_csv(output_dir / "species_metrics.csv", index=False)
 
 
 if __name__ == "__main__":
