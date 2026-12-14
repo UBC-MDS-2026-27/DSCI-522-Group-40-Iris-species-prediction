@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 <meta name="author" content="Cesar Figueroa, Nick Petersen, Parva Fazeli Farsani, Qibing He">
-<meta name="dcterms.date" content="2026-12-13">
+<meta name="dcterms.date" content="2026-12-14">
 
 <title>Predicting Iris Species from Flower Measurements</title>
 <style>
@@ -2282,7 +2282,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
     <div>
     <div class="quarto-title-meta-heading">Published</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">December 13, 2026</p>
+      <p class="date">December 14, 2026</p>
     </div>
   </div>
   
@@ -2296,39 +2296,35 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 
 <section id="summary" class="level2">
 <h2 class="anchored" data-anchor-id="summary">Summary</h2>
-<p>This project investigates whether iris flower species can be predicted from four sepal and petal measurements using supervised machine learning. Using the Iris dataset containing 150 observations across three species, we compared a dummy classifier, k-nearest neighbours, and logistic regression. Both k-nearest neighbours and logistic regression achieved approximately 94.3% mean accuracy during five-fold cross-validation. Logistic regression was selected for final evaluation because its cross-validation performance was slightly more consistent. On the held-out test set of 45 observations, logistic regression achieved 97.8% accuracy, correctly classifying 44 flowers. The only misclassification involved a virginica flower predicted as versicolor. These results suggest that simple classification models can distinguish iris species effectively using physical measurements. However, the small dataset and evaluation using a single train-test split limit how confidently these results can be generalized to other populations or measurement conditions.</p>
+<p>This project investigates whether iris flower species can be predicted from four sepal and petal measurements using supervised machine learning. Using the Iris dataset containing 150 observations across 3 species, we compared a dummy classifier, k-nearest neighbours, and logistic regression. K-nearest neighbours and logistic regression achieved mean cross-validation accuracies of 94.3% and 94.3%, respectively. The selected model was Logistic regression because it had the lowest standard deviation among models with the highest mean cross-validation accuracy. On the held-out test set of 45 observations, the selected model achieved 97.8% accuracy, correctly classifying np.int64(44) flowers and misclassifying np.int64(1). These results suggest that simple classification models can distinguish iris species effectively using physical measurements. However, the small dataset and evaluation using a single train-test split limit how confidently these results can be generalized to other populations or measurement conditions.</p>
 </section>
 <section id="introduction" class="level2">
 <h2 class="anchored" data-anchor-id="introduction">Introduction</h2>
-<p>The Iris dataset, obtained from the UCI Machine Learning Repository <span class="citation" data-cites="uci_iris">(<a href="#ref-uci_iris" role="doc-biblioref">UCI Machine Learning Repository, n.d.</a>)</span>, contains measurements from 150 iris flowers belonging to three species: setosa, versicolor, and virginica. Each species is represented by 50 observations. For each flower, four measurements were recorded in centimetres: sepal length, sepal width, petal length, and petal width. These measurements give us a way to analyze whether these physical characteristics can distinguish between different iris species. The dataset originates from research by Fisher (1936), who studied how flower measurements could be used to distinguish between iris species <span class="citation" data-cites="fisher1936">(<a href="#ref-fisher1936" role="doc-biblioref">Fisher 1936</a>)</span>.</p>
+<p>The Iris dataset, obtained from the UCI Machine Learning Repository <span class="citation" data-cites="uci_iris">(<a href="#ref-uci_iris" role="doc-biblioref">UCI Machine Learning Repository, n.d.</a>)</span>, contains measurements from 150 iris flowers belonging to 3 species: setosa, versicolor, and virginica. Each species is represented by np.int64(50) observations. For each flower, four measurements were recorded in centimetres: sepal length, sepal width, petal length, and petal width. These measurements give us a way to analyze whether these physical characteristics can distinguish between different iris species. The dataset originates from research by Fisher (1936), who studied how flower measurements could be used to distinguish between iris species <span class="citation" data-cites="fisher1936">(<a href="#ref-fisher1936" role="doc-biblioref">Fisher 1936</a>)</span>.</p>
 <p>The research question for this analysis is: Can we predict an iris flower’s species from its sepal and petal measurements?</p>
 <p>To answer this question, we use supervised machine learning to classify flowers into one of the three species based on their measurements. We compare a baseline dummy classifier, k-nearest neighbours, and logistic regression using cross-validation. The best performing model is then evaluated on a held-out test set to assess how accurately it predicts the species of previously unseen flower data.</p>
 <p>This analysis shows how relatively simple classification methods can identify patterns in biological measurements. It also helps us understand which species are easier to distinguish and where classification errors may occur.</p>
 </section>
 <section id="methods" class="level2">
 <h2 class="anchored" data-anchor-id="methods">Methods</h2>
-<p>The Iris dataset was obtained from the UCI Machine Learning Repository and contains 150 flowers from three species: setosa, versicolor, and virginica. Each flower has four measurements in centimetres: sepal length, sepal width, petal length, and petal width. The goal is to predict the species using these measurements.</p>
+<p>The Iris dataset was obtained from the UCI Machine Learning Repository and contains 150 flowers from 3 species: setosa, versicolor, and virginica. Each flower has four measurements in centimetres: sepal length, sepal width, petal length, and petal width. The goal is to predict the species using these measurements.</p>
 <p>Before splitting the dataset, data validation checks were performed using Pointblank and pandas to ensure data quality. These checks verified the file format, column names, empty observations, data types, missing values, plausible measurement ranges, species categories, and expected class distribution of 50 observations per species. Duplicate observations were flagged with a warning but retained because different flowers may have identical recorded measurements.</p>
 <p>The dataset was downloaded and saved locally. During cleaning, the dataset was checked for empty observations and species names were simplified. The cleaned data was then divided into training (70%) and test (30%) sets using stratified sampling to keep the proportion of each species. A random seed of 522 was used for reproducibility. The cleaned dataset was organized with each row representing one flower and each column representing a variable, following tidy data principles <span class="citation" data-cites="wickham2014">(<a href="#ref-wickham2014" role="doc-biblioref">Wickham 2014</a>)</span>.</p>
 <p>Additional validation checks were performed on the training data to detect anomalous feature-target and feature-feature correlations. Species labels were one-hot encoded to calculate Pearson correlations between the numerical measurements and each species. An absolute correlation threshold of 0.99 was used to detect nearly perfect correlations while allowing the expected strong relationships between iris measurements. These checks were restricted to the training data to avoid data leakage.</p>
 <p>Exploratory data analysis was performed only on the training data to avoid data leakage. We calculated the mean and standard deviation of each measurement by species, examined their distributions using histograms, and created a scatter plot comparing petal length and width.</p>
 <p>Three classification models were compared using scikit-learn <span class="citation" data-cites="pedregosa2011">(<a href="#ref-pedregosa2011" role="doc-biblioref"><span class="nocase">Pedregosa et al.</span> 2011</a>)</span>: a dummy classifier, k-nearest neighbours (kNN), and logistic regression. The dummy classifier provided a baseline, while kNN classified flowers using their five nearest neighbours. The measurements were standardized for kNN and logistic regression using pipelines to prevent data leakage during cross-validation.</p>
-<p>We compared the models using five-fold cross-validation, evaluating their mean accuracy and variation across folds. Accuracy was chosen because the species are equally represented in the dataset. Logistic regression was selected because it achieved similar accuracy to kNN with less variation. Finally, the selected model was evaluated on the held-out test set using accuracy and a confusion matrix.</p>
+<p>We compared the models using five-fold cross-validation, evaluating their mean accuracy and variation across folds. Accuracy was chosen because the species are equally represented in the dataset. The model with the highest unrounded mean validation accuracy was selected, with the lower standard deviation used to break exact ties. Finally, the selected model was evaluated on the held-out test set using accuracy and a confusion matrix.</p>
 <section id="exploratory-data-analysis-training-data-only" class="level3">
 <h3 class="anchored" data-anchor-id="exploratory-data-analysis-training-data-only">Exploratory data analysis (training data only)</h3>
-<div class="cell" data-execution_count="1">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>summary_table <span class="op">=</span> pd.read_csv(<span class="st">&quot;../results/summary_statistics.csv&quot;</span>)</span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>summary_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="tbl-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="1">
+<div class="cell" data-execution_count="2">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>summary_table</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-summary" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 1: Mean and standard deviation (cm) of each measurement by species in the training data.
 </figcaption>
 <div aria-describedby="tbl-summary-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="1">
+<div class="cell-output cell-output-display" data-execution_count="2">
 <div>
 
 
@@ -2416,17 +2412,15 @@ Figure 2: Petal length versus petal width by species in the training data.
 </section>
 <section id="model-comparison-with-cross-validation" class="level3">
 <h3 class="anchored" data-anchor-id="model-comparison-with-cross-validation">Model comparison with cross-validation</h3>
-<div class="cell" data-execution_count="2">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cv_results <span class="op">=</span> pd.read_csv(<span class="st">&quot;../results/cv_results.csv&quot;</span>)</span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>cv_results.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="tbl-cv" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="2">
+<div class="cell" data-execution_count="3">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>cv_results.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-cv" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-cv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 2: 5-fold cross-validation accuracy on the training data.
 </figcaption>
 <div aria-describedby="tbl-cv-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="2">
+<div class="cell-output cell-output-display" data-execution_count="3">
 <div>
 
 
@@ -2475,17 +2469,15 @@ Table 2: 5-fold cross-validation accuracy on the training data.
 </section>
 <section id="results" class="level2">
 <h2 class="anchored" data-anchor-id="results">Results</h2>
-<div class="cell" data-execution_count="3">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>test_metrics <span class="op">=</span> pd.read_csv(<span class="st">&quot;../results/test_metrics.csv&quot;</span>)</span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>test_metrics.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="tbl-test-metrics" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="3">
+<div class="cell" data-execution_count="4">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>test_metrics.<span class="bu">round</span>(<span class="dv">3</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-test-metrics" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-test-metrics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 Table 3: Final model performance on the held-out test set.
 </figcaption>
 <div aria-describedby="tbl-test-metrics-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="3">
+<div class="cell-output cell-output-display" data-execution_count="4">
 <div>
 
 
@@ -2512,17 +2504,15 @@ Table 3: Final model performance on the held-out test set.
 </figure>
 </div>
 </div>
-<div class="cell" data-execution_count="4">
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>confusion <span class="op">=</span> pd.read_csv(<span class="st">&quot;../results/confusion_matrix.csv&quot;</span>)</span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>confusion</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<div id="tbl-confusion" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="4">
+<div class="cell" data-execution_count="5">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>confusion</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div id="tbl-confusion" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-execution_count="5">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-confusion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Table 4: Confusion matrix of the logistic regression model on the test set.
+Table 4: Confusion matrix of the selected model on the test set.
 </figcaption>
 <div aria-describedby="tbl-confusion-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<div class="cell-output cell-output-display" data-execution_count="4">
+<div class="cell-output cell-output-display" data-execution_count="5">
 <div>
 
 
@@ -2567,15 +2557,15 @@ Table 4: Confusion matrix of the logistic regression model on the test set.
 </figure>
 </div>
 </div>
-<p>The exploratory data analysis revealed differences in flower measurements across the three iris species. As shown in <a href="#tbl-summary" class="quarto-xref">Table 1</a>, setosa had the smallest average petal length (1.44 cm) and width (0.23 cm), followed by versicolor (4.24 cm and 1.33 cm) and virginica (5.49 cm and 2.04 cm). The distributions in <a href="#fig-distributions" class="quarto-xref">Figure 1</a> showed that petal measurements separated the species more clearly than sepal measurements, which had lots of overlap. Similarly, the scatter plot in <a href="#fig-petals" class="quarto-xref">Figure 2</a> showed that setosa formed a distinct cluster, while versicolor and virginica had more overlap. These findings suggest that petal measurements are particularly useful for distinguishing iris species.</p>
-<p>As shown in <a href="#tbl-cv" class="quarto-xref">Table 2</a>, both k-nearest neighbours and logistic regression achieved a mean cross-validation accuracy of 94.3%, substantially outperforming the dummy classifier’s accuracy of 33.3%. Logistic regression had a slightly lower standard deviation across validation folds (0.047 compared with 0.056), indicating more consistent performance.</p>
-<p>As shown in <a href="#tbl-test-metrics" class="quarto-xref">Table 3</a>, the final logistic regression model achieved 97.8% accuracy on the held-out test set, correctly classifying 44 out of 45 flowers. The confusion matrix in <a href="#tbl-confusion" class="quarto-xref">Table 4</a> shows that all 15 setosa and 15 versicolor flowers were classified correctly, while one of the 15 virginica flowers was incorrectly classified as versicolor.</p>
-<p>Overall, these results indicate that the four flower measurements can predict iris species with very high accuracy, although a little confusion remains between virginica and versicolor.</p>
+<p>The exploratory data analysis revealed differences in flower measurements across the iris species. As shown in <a href="#tbl-summary" class="quarto-xref">Table 1</a>, setosa had the smallest average petal length (1.44 cm) and width (0.23 cm), followed by versicolor (4.24 cm and 1.33 cm) and virginica (5.49 cm and 2.04 cm). The distributions in <a href="#fig-distributions" class="quarto-xref">Figure 1</a> showed that petal measurements separated the species more clearly than sepal measurements, which had lots of overlap. Similarly, the scatter plot in <a href="#fig-petals" class="quarto-xref">Figure 2</a> showed that setosa formed a distinct cluster, while versicolor and virginica had more overlap. These findings suggest that petal measurements are particularly useful for distinguishing iris species.</p>
+<p>As shown in <a href="#tbl-cv" class="quarto-xref">Table 2</a>, k-nearest neighbours and logistic regression achieved mean cross-validation accuracies of 94.3% and 94.3%, respectively, compared with the dummy classifier’s accuracy of 33.3%. Their standard deviations across validation folds were 0.056 and 0.047, respectively. The selected model was Logistic regression because it had the lowest standard deviation among models with the highest mean cross-validation accuracy.</p>
+<p>As shown in <a href="#tbl-test-metrics" class="quarto-xref">Table 3</a>, the selected model achieved 97.8% accuracy on the held-out test set, correctly classifying np.int64(44) out of 45 flowers. The confusion matrix in <a href="#tbl-confusion" class="quarto-xref">Table 4</a> shows that np.int64(15) of the np.int64(15) setosa flowers, np.int64(15) of the np.int64(15) versicolor flowers, and np.int64(14) of the np.int64(15) virginica flowers were classified correctly.</p>
+<p>Overall, these results demonstrate the predictive performance of the selected model using the four flower measurements.</p>
 </section>
 <section id="discussion" class="level2">
 <h2 class="anchored" data-anchor-id="discussion">Discussion</h2>
-<p>The results support our research question by showing that iris species can be predicted accurately using sepal and petal measurements. As expected, differences in flower measurements allowed the models to distinguish between species. Both k-nearest neighbours and logistic regression achieved 94.3% mean cross-validation accuracy, outperforming the dummy classifier’s 33.3%. Logistic regression was selected because it had slightly less variation across validation folds.</p>
-<p>The final model achieved 97.8% test accuracy, correctly classifying 44 out of 45 flowers. The only error was a virginica flower classified as versicolor, consistent with the overlap between these species observed during exploratory analysis. All setosa flowers were classified correctly.</p>
+<p>The results address our research question by evaluating how accurately iris species can be predicted using sepal and petal measurements. K-nearest neighbours and logistic regression achieved mean cross-validation accuracies of 94.3% and 94.3%, respectively, compared with the dummy classifier’s 33.3%. The selected model was Logistic regression because it had the lowest standard deviation among models with the highest mean cross-validation accuracy.</p>
+<p>The final model achieved 97.8% test accuracy, correctly classifying np.int64(44) out of 45 flowers. The model made np.int64(1) incorrect predictions. The confusion matrix in <a href="#tbl-confusion" class="quarto-xref">Table 4</a> provides further insight into which species were correctly classified and where classification errors occurred.</p>
 <p>One limitation is the small dataset of 150 flowers, with only 45 used for testing. The analysis also assumes that the dataset is representative of future flowers, which may not be true. The equal representation of species and use of only four measurements may potentially make the model less reliable on other datasets.</p>
 <p>Overall, the findings demonstrate that simple machine learning models can effectively classify iris species. Future work could explore hyperparameter tuning and testing on larger datasets to determine whether this performance holds for more diverse flowers.</p>
 </section>
