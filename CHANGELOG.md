@@ -61,6 +61,27 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
   - Pull request: [#99](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/99)
   - Status: Merged.
 
+- **Automatic download directory creation:** Refactored the data download logic into a reusable function that automatically creates the destination directory if it does not exist. Added five automated tests, all of which passed in Docker.
+  - Reviewer: @adnan-ali-syed
+  - Contributor: @cfigue09
+  - Pull request: [#115](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/115)
+  - Status: Approved, awaiting merge.
+
+- **Workflow automation:** Added a Makefile with `all`, `clean`, `publish`, and `test` targets to automate the analysis workflow. Configured file dependencies to avoid unnecessary execution, updated `.gitignore` to exclude generated files, and simplified the reproduction instructions in README.md. Verified the analysis and cleanup workflow inside Docker.
+  - Addresses the Milestone 4 workflow automation requirement.
+  - Contributor: @cfigue09
+  - Pull request: [#117](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/117)
+  - Status: In review.
+
+#### Analysis report
+
+- **Dynamic numerical results:** Replaced hardcoded numerical results with inline Python expressions that retrieve sample sizes, model accuracies, standard deviations, classification counts, and summary statistics from generated analysis outputs. Centralized CSV loading and removed redundant code. Following internal PR review, also made the selected model name, test accuracy, model selection rationale, confusion matrix caption, and corresponding interpretation dynamic.
+  - Reviewer: @adnan-ali-syed
+  - Contributor: @Nick-Petersen
+  - Pull request: [#116](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/116)
+  - Status: Approved, awaiting merge.
+  - Further verification: Rerender the report after integrating hyperparameter tuning to ensure the updated results and interpretation remain consistent.
+
 #### Model evaluation
 
 - **Model selection and automated testing:** Extracted model selection into a reusable function that compares unrounded cross-validation scores and uses lower standard deviation to break exact ties. Added four automated tests.
