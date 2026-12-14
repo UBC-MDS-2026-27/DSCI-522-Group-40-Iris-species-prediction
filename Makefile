@@ -8,13 +8,13 @@
 all: publish
 
 # Download the raw Iris data from the UCI Machine Learning Repository.
-data/raw/iris.data: scripts/download_data.py
+data/raw/iris.data: scripts/download_data.py src/download_data.py
 	uv run python scripts/download_data.py \
 	    --url=https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data \
 	    --write-to=data/raw/iris.data
 
 # Clean and validate the raw data, then split it into training and test sets.
-data/processed/iris_clean.csv data/processed/iris_train.csv data/processed/iris_test.csv: data/raw/iris.data scripts/02_clean_validate_split.py
+data/processed/iris_clean.csv data/processed/iris_train.csv data/processed/iris_test.csv: data/raw/iris.data scripts/02_clean_validate_split.py src/validate_class_counts.py
 	uv run python scripts/02_clean_validate_split.py \
 	    --input-path=data/raw/iris.data \
 	    --output-dir=data/processed \
@@ -28,7 +28,7 @@ results/feature_distributions.png results/petal_scatterplot.png results/summary_
 	    --output-dir=results
 
 # Fit and evaluate the models, and save the result tables.
-results/cv_results.csv results/test_metrics.csv results/confusion_matrix.csv: data/processed/iris_train.csv data/processed/iris_test.csv scripts/04_model_evaluation.py
+results/cv_results.csv results/test_metrics.csv results/confusion_matrix.csv: data/processed/iris_train.csv data/processed/iris_test.csv scripts/04_model_evaluation.py src/select_best_model.py
 	uv run python scripts/04_model_evaluation.py \
 	    --train-path=data/processed/iris_train.csv \
 	    --test-path=data/processed/iris_test.csv \
@@ -36,7 +36,7 @@ results/cv_results.csv results/test_metrics.csv results/confusion_matrix.csv: da
 	    --seed=522
 
 # Render the report from the .qmd file and every figure and table it displays.
-analysis/iris-species-prediction.html: analysis/iris-species-prediction.qmd analysis/references.bib \
+analysis/iris-species-prediction.html: analysis/iris-species-prediction.qmd analysis/references.bib data/processed/iris_clean.csv data/processed/iris_test.csv \
 results/feature_distributions.png results/petal_scatterplot.png results/summary_statistics.csv \
 results/cv_results.csv results/test_metrics.csv results/confusion_matrix.csv
 	uv run quarto render analysis/iris-species-prediction.qmd --to html
