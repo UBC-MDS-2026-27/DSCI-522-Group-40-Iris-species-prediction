@@ -105,6 +105,42 @@ def main(train_path, test_path, output_dir, seed):
     )
     final_model.fit(X_train, y_train)
     predictions = final_model.predict(X_test)
+    # Sensitivity analysis: exclude test observations whose
+    # measurements exactly match a training observation.
+    train_measurements = set(
+        X_train.itertuples(index=False, name=None)
+    )
+    overlap_mask = X_test.apply(
+        lambda row: tuple(row) in train_measurements, axis=1
+    )
+
+    filtered_test_size = int((~overlap_mask).sum())
+
+    original_accuracy = accuracy_score(y_test, predictions)
+
+    filtered_accuracy = (
+        accuracy_score(
+            y_test.loc[~overlap_mask],
+            predictions[(~overlap_mask).to_numpy()],
+        )
+        if filtered_test_size > 0
+        else float("nan")
+    )
+
+    sensitivity_results = pd.DataFrame(
+        [{
+            "Model": best_model_name,
+            "Original test size": len(X_test),
+            "Overlapping observations": int(overlap_mask.sum()),
+            "Filtered test size": filtered_test_size,
+            "Original accuracy": original_accuracy,
+            "Filtered accuracy": filtered_accuracy,
+            "Accuracy difference (percentage points)": (
+                filtered_accuracy - original_accuracy
+            ) * 100,
+        }]
+    )
+
     species = final_model.classes_
     precision, recall, f1, support = precision_recall_fscore_support(
         y_test, predictions, labels=species, zero_division=0
@@ -134,6 +170,9 @@ def main(train_path, test_path, output_dir, seed):
     test_metrics.to_csv(output_dir / "test_metrics.csv", index=False)
     confusion.to_csv(output_dir / "confusion_matrix.csv")
     species_metrics.to_csv(output_dir / "species_metrics.csv", index=False)
+    sensitivity_results.to_csv(
+        output_dir / "sensitivity_analysis.csv", index=False
+    )
 
 
 if __name__ == "__main__":
