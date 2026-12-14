@@ -1,6 +1,14 @@
 ---
 title: "Predicting Iris Species from Flower Measurements"
-author: "Cesar Figueroa, Nick Petersen, Parva Fazeli Farsani, Qibing He"
+author:
+  - name: Cesar Figueroa
+    affiliation: University of British Columbia
+  - name: Nick Petersen
+    affiliation: University of British Columbia
+  - name: Parva Fazeli Farsani
+    affiliation: University of British Columbia
+  - name: Qibing He
+    affiliation: University of British Columbia
 date: today
 format:
   html:
