@@ -29,7 +29,11 @@ We compare three classification models:
 
 The data is divided into 70% training and 30% testing sets using stratified sampling. We use five-fold cross-validation to compare model performance on the training data.
 
-The final logistic regression model is evaluated on the held-out test set using classification accuracy and a confusion matrix.
+Hyperparameters for k-nearest neighbors and logistic regression are tuned using five-fold cross-validation on the training data. Standardization is performed within machine learning pipelines to prevent data leakage.
+
+The selected logistic regression model is evaluated on the held-out test set using classification accuracy, a confusion matrix, and per-species precision, recall, and F1-scores.
+
+A supplementary sensitivity analysis evaluates the impact of identical measurements appearing in both training and test sets.
 
 ## Installation
 
@@ -133,7 +137,7 @@ To run the tests for the project's functions, run:
 docker compose run --rm analysis-env make test
 ```
 
-This runs every test in the `tests/` folder with pytest inside the container.
+This runs every test in the `tests/` folder with pytest inside the container. The final test suite contains 32 automated tests covering reusable functions, data validation, and stratified splitting. All 32 tests passed inside Docker.
 
 For development instructions, see [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -172,7 +176,11 @@ This issue was encountered and successfully resolved during reproducibility test
 
 ## Results
 
-The logistic regression model achieved approximately **97.8% accuracy** on the held-out test set, correctly classifying 44 out of 45 observations.
+The logistic regression model achieved approximately **95.6% accuracy** on the held-out test set, correctly classifying 43 out of 45 observations.
+
+Logistic regression achieved a mean cross-validation accuracy of 98.1%, compared with 97.1% for k-nearest neighbors and 33.3% for the dummy classifier.
+
+The supplementary sensitivity analysis identified one test observation with measurements identical to a training observation. Excluding this observation reduced test accuracy from 95.56% to 95.45%, suggesting minimal impact on the reported accuracy for the current split.
 
 The results suggest that sepal and petal measurements can be used to distinguish the three Iris species with high accuracy on this dataset. However, the dataset is small, so these results may not generalize to more diverse flower populations or measurement conditions.
 
@@ -201,12 +209,31 @@ The results suggest that sepal and petal measurements can be used to distinguish
 │   ├── summary_statistics.csv
 │   ├── cv_results.csv
 │   ├── test_metrics.csv
-│   └── confusion_matrix.csv
+│   ├── confusion_matrix.csv
+│   ├── species_metrics.csv
+│   └── sensitivity_analysis.csv
 ├── scripts/
 │   ├── download_data.py
 │   ├── 02_clean_validate_split.py
 │   ├── 03_eda.py
 │   └── 04_model_evaluation.py
+├── src/
+│   ├── validate_class_counts.py
+│   ├── download_data.py
+│   ├── select_best_model.py
+│   └── calculate_summary_statistics.py
+├── tests/
+│   ├── fixtures/
+│   │   └── iris.data
+│   ├── test_blank_row_validation.py
+│   ├── test_calculate_summary_statistics.py
+│   ├── test_column_validation.py
+│   ├── test_data_validation.py
+│   ├── test_download_data.py
+│   ├── test_select_best_model.py
+│   └── test_validate_class_counts.py
+├── Makefile
+├── CHANGELOG.md
 ├── CODE_OF_CONDUCT.md
 ├── CONTRIBUTING.md
 ├── Dockerfile
@@ -255,6 +282,8 @@ See [LICENSE.md](LICENSE.md) for details.
 Generative AI tools, including ChatGPT and Claude, were used to assist with documentation drafting, Git workflow guidance, troubleshooting, and reviewing reproducibility instructions.
 
 ChatGPT was used to support documentation, Git and GitHub workflows, and troubleshooting. Claude was used to suggest a solution to the SSL certificate verification issue encountered when downloading the Iris dataset on Windows.
+
+ChatGPT also assisted with developing automated tests, investigating duplicate observations, implementing the sensitivity analysis, integrating dynamic results into the report, and organizing peer-review feedback in the changelog.
 
 AI-assisted content and technical suggestions were reviewed and tested by project contributors before inclusion.
 
