@@ -1,10 +1,16 @@
 """Generate exploratory figures and summary statistics from the Iris training data."""
 
 import os
+import sys
+from pathlib import Path
 
 import altair as alt
 import click
 import pandas as pd
+
+sys.path.append(str(Path(__file__).resolve().parents[1]))
+
+from src.calculate_summary_statistics import calculate_summary_statistics
 
 
 @click.command()
@@ -26,11 +32,7 @@ def main(input_path, output_dir):
 
     os.makedirs(output_dir, exist_ok=True)
 
-    summary_table = train_df.groupby("species").agg(["mean", "std"]).round(2)
-
-    summary_table.columns = [
-        f"{measurement}_{statistic}" for measurement, statistic in summary_table.columns
-    ]
+    summary_table = calculate_summary_statistics(train_df)
 
     summary_table.to_csv(os.path.join(output_dir, "summary_statistics.csv"))
 

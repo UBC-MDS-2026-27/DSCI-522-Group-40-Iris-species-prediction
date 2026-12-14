@@ -1,11 +1,15 @@
 """Clean, validate, and split the Iris dataset into training and test sets."""
 
 import os
+import sys
 
 import click
 import pandas as pd
 import pointblank as pb
 from sklearn.model_selection import train_test_split
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from src.validate_class_counts import validate_class_counts
 
 
 @click.command()
@@ -33,7 +37,13 @@ from sklearn.model_selection import train_test_split
     default=522,
     help="Random seed for reproducibility.",
 )
-def main(input_path, output_dir, test_size, seed):
+@click.option(
+    "--expected-count",
+    type=click.IntRange(min=1),
+    default=50,
+    help="Expected number of observations per Iris species.",
+)
+def main(input_path, output_dir, test_size, seed, expected_count):
     column_names = [
         "sepal_length",
         "sepal_width",
@@ -44,7 +54,11 @@ def main(input_path, output_dir, test_size, seed):
 
     # Check 1: Validate the raw data file format.
     with open(input_path, "r") as f:
-        lines = f.read().strip().splitlines()
+        lines = f.read().splitlines()
+
+    # Allow one trailing blank line present in the original UCI dataset.
+    if lines and not lines[-1].strip():
+        lines.pop()
 
     for line in lines:
         if len(line.split(",")) != 5 and line.strip():
@@ -52,19 +66,19 @@ def main(input_path, output_dir, test_size, seed):
                 "Invalid file format: expected five comma-separated fields."
             )
 
-    iris = pd.read_csv(input_path, header=None, names=column_names)
+    # Load the headerless dataset before assigning column names.
+    try:
+        iris = pd.read_csv(input_path, header=None)
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError(
+            "The dataset contains no data or has empty observations."
+        ) from exc
 
-    # Check 2: Validate column names.
-    expected_columns = [
-        "sepal_length",
-        "sepal_width",
-        "petal_length",
-        "petal_width",
-        "species",
-    ]
+    # Check 2: Validate the number of columns before assigning names.
+    if iris.shape[1] != len(column_names):
+        raise ValueError("The dataset does not contain the expected five columns.")
 
-    if list(iris.columns) != expected_columns:
-        raise ValueError("The dataset does not contain the expected column names.")
+    iris.columns = column_names
 
     # Check 3: Check for empty observations.
     if iris.empty or iris.isna().all(axis=1).any():
@@ -123,18 +137,8 @@ def main(input_path, output_dir, test_size, seed):
 
     validation.assert_passing()
 
-    # Check 8: Validate species categories.
-    expected_species = {"setosa", "versicolor", "virginica"}
-
-    if set(iris["species"]) != expected_species:
-        raise ValueError("The dataset contains incorrect species categories.")
-
-    # Check 9: Validate the expected target distribution.
-    # The original Iris dataset contains 50 observations per species.
-    species_counts = iris["species"].value_counts()
-
-    if not (species_counts == 50).all():
-        raise ValueError("Expected 50 observations for each Iris species.")
+    # Checks 8 and 9: Validate species categories and class counts.
+    validate_class_counts(iris, expected_count=expected_count)
 
     # Create stratified training and test sets.
     train_df, test_df = train_test_split(

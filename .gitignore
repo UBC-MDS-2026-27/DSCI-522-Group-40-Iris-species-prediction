@@ -5,3 +5,8 @@ __pycache__/
 .quarto/
 _freeze/
 .ipynb_checkpoints/
+.pytest_cache/
+data/raw/iris.data
+data/processed/*.csv
+results/
+analysis/iris-species-prediction.html
