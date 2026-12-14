@@ -38,9 +38,28 @@ logistic_accuracy = cv.loc["Logistic regression", "Mean validation accuracy"]
 knn_sd = cv.loc["k-nearest neighbours", "SD validation accuracy"]
 logistic_sd = cv.loc["Logistic regression", "SD validation accuracy"]
 
-test_accuracy = test_metrics.loc[
-    test_metrics["Model"] == "Logistic regression", "Accuracy"
-].iloc[0]
+selected_model = test_metrics["Model"].iloc[0]
+test_accuracy = test_metrics["Accuracy"].iloc[0]
+
+selected_cv_accuracy = cv.loc[selected_model, "Mean validation accuracy"]
+selected_cv_sd = cv.loc[selected_model, "SD validation accuracy"]
+
+top_models = cv[
+    cv["Mean validation accuracy"] == cv["Mean validation accuracy"].max()
+]
+
+if len(top_models) == 1:
+    selection_reason = "it achieved the highest mean cross-validation accuracy"
+elif (top_models["SD validation accuracy"] == selected_cv_sd).sum() == 1:
+    selection_reason = (
+        "it had the lowest standard deviation among models "
+        "with the highest mean cross-validation accuracy"
+    )
+else:
+    selection_reason = (
+        "it was selected first among models tied in both "
+        "mean accuracy and standard deviation"
+    )
 
 confusion_counts = confusion.set_index("Actual species")
 n_correct = confusion_counts.to_numpy().trace()
@@ -62,7 +81,7 @@ test_species_counts = confusion_counts.sum(axis=1)
 
 ## Summary
 
-This project investigates whether iris flower species can be predicted from four sepal and petal measurements using supervised machine learning. Using the Iris dataset containing `{python} n_total` observations across `{python} n_species` species, we compared a dummy classifier, k-nearest neighbours, and logistic regression. K-nearest neighbours and logistic regression achieved mean cross-validation accuracies of `{python} f"{knn_accuracy:.1%}"` and `{python} f"{logistic_accuracy:.1%}"`, respectively. Logistic regression was selected for final evaluation because its cross-validation performance was slightly more consistent. On the held-out test set of `{python} n_test` observations, logistic regression achieved `{python} f"{test_accuracy:.1%}"` accuracy, correctly classifying `{python} n_correct` flowers and misclassifying `{python} n_incorrect`. These results suggest that simple classification models can distinguish iris species effectively using physical measurements. However, the small dataset and evaluation using a single train-test split limit how confidently these results can be generalized to other populations or measurement conditions.
+This project investigates whether iris flower species can be predicted from four sepal and petal measurements using supervised machine learning. Using the Iris dataset containing `{python} n_total` observations across `{python} n_species` species, we compared a dummy classifier, k-nearest neighbours, and logistic regression. K-nearest neighbours and logistic regression achieved mean cross-validation accuracies of `{python} f"{knn_accuracy:.1%}"` and `{python} f"{logistic_accuracy:.1%}"`, respectively. The selected model was `{python} selected_model` because `{python} selection_reason`. On the held-out test set of `{python} n_test` observations, the selected model achieved `{python} f"{test_accuracy:.1%}"` accuracy, correctly classifying `{python} n_correct` flowers and misclassifying `{python} n_incorrect`. These results suggest that simple classification models can distinguish iris species effectively using physical measurements. However, the small dataset and evaluation using a single train-test split limit how confidently these results can be generalized to other populations or measurement conditions.
 
 ## Introduction
 
@@ -88,7 +107,7 @@ Exploratory data analysis was performed only on the training data to avoid data 
 
 Three classification models were compared using scikit-learn [@pedregosa2011]: a dummy classifier, k-nearest neighbours (kNN), and logistic regression. The dummy classifier provided a baseline, while kNN classified flowers using their five nearest neighbours. The measurements were standardized for kNN and logistic regression using pipelines to prevent data leakage during cross-validation.
 
-We compared the models using five-fold cross-validation, evaluating their mean accuracy and variation across folds. Accuracy was chosen because the species are equally represented in the dataset. Logistic regression was selected because it achieved similar accuracy to kNN with less variation. Finally, the selected model was evaluated on the held-out test set using accuracy and a confusion matrix.
+We compared the models using five-fold cross-validation, evaluating their mean accuracy and variation across folds. Accuracy was chosen because the species are equally represented in the dataset. The model with the highest unrounded mean validation accuracy was selected, with the lower standard deviation used to break exact ties. Finally, the selected model was evaluated on the held-out test set using accuracy and a confusion matrix.
 
 ### Exploratory data analysis (training data only)
 
@@ -123,24 +142,24 @@ test_metrics.round(3)
 
 ```{python}
 #| label: tbl-confusion
-#| tbl-cap: "Confusion matrix of the logistic regression model on the test set."
+#| tbl-cap: "Confusion matrix of the selected model on the test set."
 
 confusion
 ```
 
 The exploratory data analysis revealed differences in flower measurements across the iris species. As shown in @tbl-summary, setosa had the smallest average petal length (`{python} f"{setosa_length:.2f}"` cm) and width (`{python} f"{setosa_width:.2f}"` cm), followed by versicolor (`{python} f"{versicolor_length:.2f}"` cm and `{python} f"{versicolor_width:.2f}"` cm) and virginica (`{python} f"{virginica_length:.2f}"` cm and `{python} f"{virginica_width:.2f}"` cm). The distributions in @fig-distributions showed that petal measurements separated the species more clearly than sepal measurements, which had lots of overlap. Similarly, the scatter plot in @fig-petals showed that setosa formed a distinct cluster, while versicolor and virginica had more overlap. These findings suggest that petal measurements are particularly useful for distinguishing iris species.
 
-As shown in @tbl-cv, k-nearest neighbours and logistic regression achieved mean cross-validation accuracies of `{python} f"{knn_accuracy:.1%}"` and `{python} f"{logistic_accuracy:.1%}"`, respectively, substantially outperforming the dummy classifier's accuracy of `{python} f"{dummy_accuracy:.1%}"`. Logistic regression had a slightly lower standard deviation across validation folds (`{python} f"{logistic_sd:.3f}"` compared with `{python} f"{knn_sd:.3f}"`), indicating more consistent performance.
+As shown in @tbl-cv, k-nearest neighbours and logistic regression achieved mean cross-validation accuracies of `{python} f"{knn_accuracy:.1%}"` and `{python} f"{logistic_accuracy:.1%}"`, respectively, compared with the dummy classifier's accuracy of `{python} f"{dummy_accuracy:.1%}"`. Their standard deviations across validation folds were `{python} f"{knn_sd:.3f}"` and `{python} f"{logistic_sd:.3f}"`, respectively. The selected model was `{python} selected_model` because `{python} selection_reason`.
 
-As shown in @tbl-test-metrics, the final logistic regression model achieved `{python} f"{test_accuracy:.1%}"` accuracy on the held-out test set, correctly classifying `{python} n_correct` out of `{python} n_test` flowers. The confusion matrix in @tbl-confusion shows that `{python} confusion_counts.loc["setosa", "setosa"]` of the `{python} test_species_counts["setosa"]` setosa flowers and `{python} confusion_counts.loc["versicolor", "versicolor"]` of the `{python} test_species_counts["versicolor"]` versicolor flowers were classified correctly, while `{python} confusion_counts.loc["virginica", "versicolor"]` of the `{python} test_species_counts["virginica"]` virginica flowers were incorrectly classified as versicolor.
+As shown in @tbl-test-metrics, the selected model achieved `{python} f"{test_accuracy:.1%}"` accuracy on the held-out test set, correctly classifying `{python} n_correct` out of `{python} n_test` flowers. The confusion matrix in @tbl-confusion shows that `{python} confusion_counts.loc["setosa", "setosa"]` of the `{python} test_species_counts["setosa"]` setosa flowers, `{python} confusion_counts.loc["versicolor", "versicolor"]` of the `{python} test_species_counts["versicolor"]` versicolor flowers, and `{python} confusion_counts.loc["virginica", "virginica"]` of the `{python} test_species_counts["virginica"]` virginica flowers were classified correctly.
 
-Overall, these results indicate that the four flower measurements can predict iris species with very high accuracy, although a little confusion remains between virginica and versicolor.
+Overall, these results demonstrate the predictive performance of the selected model using the four flower measurements.
 
 ## Discussion
 
-The results support our research question by showing that iris species can be predicted accurately using sepal and petal measurements. As expected, differences in flower measurements allowed the models to distinguish between species. K-nearest neighbours and logistic regression achieved mean cross-validation accuracies of `{python} f"{knn_accuracy:.1%}"` and `{python} f"{logistic_accuracy:.1%}"`, respectively, outperforming the dummy classifier's `{python} f"{dummy_accuracy:.1%}"`. Logistic regression was selected because it had slightly less variation across validation folds.
+The results address our research question by evaluating how accurately iris species can be predicted using sepal and petal measurements. K-nearest neighbours and logistic regression achieved mean cross-validation accuracies of `{python} f"{knn_accuracy:.1%}"` and `{python} f"{logistic_accuracy:.1%}"`, respectively, compared with the dummy classifier's `{python} f"{dummy_accuracy:.1%}"`. The selected model was `{python} selected_model` because `{python} selection_reason`.
 
-The final model achieved `{python} f"{test_accuracy:.1%}"` test accuracy, correctly classifying `{python} n_correct` out of `{python} n_test` flowers. There were `{python} n_incorrect` incorrect predictions. The confusion between virginica and versicolor was consistent with the overlap between these species observed during exploratory analysis.
+The final model achieved `{python} f"{test_accuracy:.1%}"` test accuracy, correctly classifying `{python} n_correct` out of `{python} n_test` flowers. The model made `{python} n_incorrect` incorrect predictions. The confusion matrix in @tbl-confusion provides further insight into which species were correctly classified and where classification errors occurred.
 
 One limitation is the small dataset of `{python} n_total` flowers, with only `{python} n_test` used for testing. The analysis also assumes that the dataset is representative of future flowers, which may not be true. The equal representation of species and use of only four measurements may potentially make the model less reliable on other datasets.
 
