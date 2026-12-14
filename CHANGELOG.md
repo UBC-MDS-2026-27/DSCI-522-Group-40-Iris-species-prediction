@@ -80,8 +80,17 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
 
   - Contributor: @ParvaFarsani
   - Status: Addressed through sensitivity analysis.
-  - Reproducibility: The sensitivity analysis was performed inside Docker using the existing Iris test fixture.
+  - Pull request: [#131](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/131)
+  - Reproducibility: Integrated the sensitivity analysis into the model evaluation script and updated the Makefile dependencies. Results are automatically saved to `results/sensitivity_analysis.csv`.
+  - Report integration: Added the methodology, dynamically generated numerical results, and limitations to the Quarto report.
   - Limitation: The analysis evaluates the existing trained model rather than retraining using duplicate-aware splitting.
+
+- **Additional data validation and splitting tests:** Expanded automated test coverage by adding three integration tests for missing measurement values, unexpected species labels, and stratified train-test splitting. The splitting test verifies that each species has 35 training observations and 15 test observations. All three tests passed inside Docker.
+
+  - Reviewers: @adnan-ali-syed and @lsfe9
+  - Contributor: @ParvaFarsani
+  - Pull request: [#131](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/131)
+  - Status: Addressed.
 
 #### Data download and computational environment
 
@@ -172,20 +181,21 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
 During the final internal report review, NumPy integer representations such as `np.int64(43)` were identified in dynamically generated text. These values were converted to standard Python integers without hardcoding the results. The Methods section was also updated to accurately describe parsed-column-count validation and per-species evaluation metrics.
 
 - Contributor: @ParvaFarsani
-- Testing: The report was successfully regenerated inside Docker, the rendered numerical values were reviewed, and all 29 automated tests passed.
-- Status: Merged
+- Pull request: [#128](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/128)
+- Status: Merged.
 
-### Peer review suggestions deferred or partially addressed
+The supplementary sensitivity analysis was integrated into the Methods and Discussion sections of the Quarto report. All numerical findings are generated dynamically from the sensitivity analysis output. The report explains the effect of excluding overlapping test observations and acknowledges that the analysis does not assess retraining using duplicate-aware splitting.
+
+- Contributor: @ParvaFarsani
+- Testing: Successfully regenerated and reviewed the HTML report inside Docker.
+- Status: Completed.
+
+### Peer review suggestions deferred to future work
 
 - **Optional Docker SSH and Git configuration:** @Lindalab suggested making SSH and Git configuration optional for users reproducing the analysis. The team retained the existing read-only mounts because they support the development workflow, including connecting Positron to the container and making Git commits from within it. According to the team's testing, these mounts do not interfere with `make all`, `make clean`, or `make test`. Changing the Docker configuration shortly before submission would require additional cross-platform testing on Windows and macOS.
 
   - Status: Deferred to future work.
   - Proposed improvement: Move development-specific SSH and Git mounts into a separate Docker Compose configuration file.
-
-- **Additional data validation and splitting tests:** @adnan-ali-syed and @lsfe9 recommended broader automated testing of data validation and splitting. Automated tests were added for class counts, blank rows, invalid column counts, and missing species categories. Dedicated tests for missing measurement values and stratified splitting have not been confirmed.
-
-  - Status: Partially addressed.
-  - Proposed improvement: Extend automated test coverage to these remaining validation and splitting behaviours.
 
 ### Reusable functions and automated testing
 
@@ -198,7 +208,7 @@ All four team members contributed reusable functions integrated into the analysi
 | @AlexHe03      | `select_best_model()`            |               4 | #109         |
 | @Nick-Petersen | `calculate_summary_statistics()` |               5 | #121         |
 
-An additional nine integration tests cover blank-row and column-count validation.
+An additional twelve integration tests cover blank-row validation, column-count validation, missing measurement values, unexpected species labels, and stratified splitting.
 
 ### Integration testing
 
@@ -209,12 +219,17 @@ The automated test suite was executed inside Docker using `make test`.
 | `test_blank_row_validation.py`         |            6 |
 | `test_calculate_summary_statistics.py` |            5 |
 | `test_column_validation.py`            |            3 |
+| `test_data_validation.py`              |            3 |
 | `test_download_data.py`                |            5 |
 | `test_select_best_model.py`            |            4 |
 | `test_validate_class_counts.py`        |            6 |
-| **Total**                              |       **29** |
+| **Total**                              |       **32** |
 
-All 29 automated tests passed in the latest local Docker test run. The report was also successfully regenerated and reviewed after integrating hyperparameter tuning and per-species evaluation metrics.
+All 32 automated tests passed inside Docker using `make test`.
+
+The complete analysis workflow was successfully verified from scratch using `make clean` followed by `make all`. This included downloading the original dataset, cleaning and validating the data, generating exploratory figures and summary statistics, tuning and evaluating the models, performing the duplicate-observation sensitivity analysis, rendering the Quarto report, and publishing the HTML report to `docs/index.html`.
+
+The rendered report was reviewed to confirm that the dynamically generated numerical results, per-species evaluation metrics, sensitivity analysis findings, and methodological descriptions are consistent with the generated analysis outputs.
 
 ### AI disclosure
 
