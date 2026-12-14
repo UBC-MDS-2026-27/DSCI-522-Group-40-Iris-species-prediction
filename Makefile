@@ -22,7 +22,7 @@ data/processed/iris_clean.csv data/processed/iris_train.csv data/processed/iris_
 	    --seed=522
 
 # Create the exploratory figures and the summary table from the training data.
-results/feature_distributions.png results/petal_scatterplot.png results/summary_statistics.csv: data/processed/iris_train.csv scripts/03_eda.py
+results/feature_distributions.png results/petal_scatterplot.png results/summary_statistics.csv: data/processed/iris_train.csv scripts/03_eda.py src/calculate_summary_statistics.py
 	uv run python scripts/03_eda.py \
 	    --input-path=data/processed/iris_train.csv \
 	    --output-dir=results

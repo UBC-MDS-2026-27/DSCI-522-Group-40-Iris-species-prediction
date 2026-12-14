@@ -20,9 +20,7 @@ def test_selects_model_with_higher_mean_accuracy():
 
 
 def test_compares_unrounded_scores():
-    results = make_results(
-        [("KNN", 0.94331, 0.01), ("Logistic", 0.94339, 0.05)]
-    )
+    results = make_results([("KNN", 0.94331, 0.01), ("Logistic", 0.94339, 0.05)])
 
     assert select_best_model(results) == "Logistic"
 

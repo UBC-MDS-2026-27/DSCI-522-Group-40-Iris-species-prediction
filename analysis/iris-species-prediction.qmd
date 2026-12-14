@@ -16,7 +16,7 @@ format:
     embed-resources: true
 bibliography: references.bib
 execute:
-  echo: true
+  echo: false
   warning: false
 ---
 
@@ -100,7 +100,9 @@ The research question for this analysis is: Can we predict an iris flower's spec
 
 To answer this question, we use supervised machine learning to classify flowers into one of the three species based on their measurements. We compare a baseline dummy classifier, k-nearest neighbours, and logistic regression using cross-validation. The best performing model is then evaluated on a held-out test set to assess how accurately it predicts the species of previously unseen flower data.
 
-This analysis shows how relatively simple classification methods can identify patterns in biological measurements. It also helps us understand which species are easier to distinguish and where classification errors may occur.
+Identifying plant species based on physical characteristics is an important task in biology and taxonomy. However, similarities in measurements between species can make identification challenging. Machine learning provides a systematic and reproducible approach to classification using measurable characteristics.
+
+This analysis investigates whether simple classification models can accurately distinguish between iris species using only four flower measurements. Comparing these models helps us understand which species are easier to distinguish, where classification errors occur, and whether more complex classification methods may be necessary. The Iris dataset also provides a useful benchmark for understanding the strengths and limitations of supervised learning in biological classification tasks.
 
 ## Methods
 

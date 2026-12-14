@@ -18,6 +18,7 @@ from sklearn.metrics import accuracy_score, precision_recall_fscore_support
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from src.select_best_model import select_best_model
 
+
 @click.command()
 @click.option(
     "--train-path",
