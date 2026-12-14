@@ -71,8 +71,8 @@ else:
     )
 
 confusion_counts = confusion.set_index("Actual species")
-n_correct = confusion_counts.to_numpy().trace()
-n_incorrect = n_test - n_correct
+n_correct = int(confusion_counts.to_numpy().trace())
+n_incorrect = int(n_test - n_correct)
 
 petal_stats = summary_table.set_index("species")
 
@@ -94,7 +94,7 @@ This project investigates whether iris flower species can be predicted from four
 
 ## Introduction
 
-The Iris dataset, obtained from the UCI Machine Learning Repository [@uci_iris], contains measurements from `{python} n_total` iris flowers belonging to `{python} n_species` species: setosa, versicolor, and virginica. Each species is represented by `{python} species_counts["setosa"]` observations. For each flower, four measurements were recorded in centimetres: sepal length, sepal width, petal length, and petal width. These measurements give us a way to analyze whether these physical characteristics can distinguish between different iris species. The dataset originates from research by Fisher (1936), who studied how flower measurements could be used to distinguish between iris species [@fisher1936].
+The Iris dataset, obtained from the UCI Machine Learning Repository [@uci_iris], contains measurements from `{python} n_total` iris flowers belonging to `{python} n_species` species: setosa, versicolor, and virginica. Each species is represented by `{python} int(species_counts["setosa"])` observations. For each flower, four measurements were recorded in centimetres: sepal length, sepal width, petal length, and petal width. These measurements give us a way to analyze whether these physical characteristics can distinguish between different iris species. The dataset originates from research by Fisher (1936), who studied how flower measurements could be used to distinguish between iris species [@fisher1936].
 
 The research question for this analysis is: Can we predict an iris flower's species from its sepal and petal measurements?
 
@@ -108,7 +108,7 @@ This analysis investigates whether simple classification models can accurately d
 
 The Iris dataset was obtained from the UCI Machine Learning Repository and contains `{python} n_total` flowers from `{python} n_species` species: setosa, versicolor, and virginica. Each flower has four measurements in centimetres: sepal length, sepal width, petal length, and petal width. The goal is to predict the species using these measurements.
 
-Before splitting the dataset, data validation checks were performed using Pointblank and pandas to ensure data quality. These checks verified the file format, column names, empty observations, data types, missing values, plausible measurement ranges, species categories, and expected class distribution of 50 observations per species. Duplicate observations were flagged with a warning but retained because different flowers may have identical recorded measurements.
+Before splitting the dataset, data validation checks were performed using Pointblank and pandas to ensure data quality. These checks verified the file format, parsed column count, empty observations, data types, missing values, plausible measurement ranges, species categories, and expected class distribution of 50 observations per species. Duplicate observations were flagged with a warning but retained because different flowers may have identical recorded measurements.
 
 The dataset was downloaded and saved locally. During cleaning, the dataset was checked for empty observations and species names were simplified. The cleaned data was then divided into training (70%) and test (30%) sets using stratified sampling to keep the proportion of each species. A random seed of 522 was used for reproducibility. The cleaned dataset was organized with each row representing one flower and each column representing a variable, following tidy data principles [@wickham2014].
 
@@ -118,7 +118,7 @@ Exploratory data analysis was performed only on the training data to avoid data 
 
 Three classification models were compared using scikit-learn [@pedregosa2011]: a dummy classifier, k-nearest neighbours (kNN), and logistic regression. The dummy classifier provided a baseline. We tuned kNN and logistic regression using five-fold cross-validation on the training data. The measurements were standardized for kNN and logistic regression using pipelines to prevent data leakage during cross-validation.
 
-We compared the models using five-fold cross-validation, evaluating their mean accuracy and variation across folds. Accuracy was chosen because the species are equally represented in the dataset. The model with the highest unrounded mean validation accuracy was selected, with the lower standard deviation used to break exact ties. Finally, the selected model was evaluated on the held-out test set using accuracy and a confusion matrix.
+We compared the models using five-fold cross-validation, evaluating their mean accuracy and variation across folds. Accuracy was chosen because the species are equally represented in the dataset. The model with the highest unrounded mean validation accuracy was selected, with the lower standard deviation used to break exact ties. Finally, the selected model was evaluated on the held-out test set using accuracy, a confusion matrix, and per-species precision, recall, and F1-scores.
 
 ### Exploratory data analysis (training data only)
 
@@ -169,7 +169,7 @@ The exploratory data analysis revealed differences in flower measurements across
 
 As shown in @tbl-cv, k-nearest neighbours and logistic regression achieved mean cross-validation accuracies of `{python} f"{knn_accuracy:.1%}"` and `{python} f"{logistic_accuracy:.1%}"`, respectively, compared with the dummy classifier's accuracy of `{python} f"{dummy_accuracy:.1%}"`. Their standard deviations across validation folds were `{python} f"{knn_sd:.3f}"` and `{python} f"{logistic_sd:.3f}"`, respectively. The selected model was `{python} selected_model` because `{python} selection_reason`.
 
-As shown in @tbl-test-metrics, the selected model achieved `{python} f"{test_accuracy:.1%}"` accuracy on the held-out test set, correctly classifying `{python} n_correct` out of `{python} n_test` flowers. The confusion matrix in @tbl-confusion shows that `{python} confusion_counts.loc["setosa", "setosa"]` of the `{python} test_species_counts["setosa"]` setosa flowers, `{python} confusion_counts.loc["versicolor", "versicolor"]` of the `{python} test_species_counts["versicolor"]` versicolor flowers, and `{python} confusion_counts.loc["virginica", "virginica"]` of the `{python} test_species_counts["virginica"]` virginica flowers were classified correctly.
+As shown in @tbl-test-metrics, the selected model achieved `{python} f"{test_accuracy:.1%}"` accuracy on the held-out test set, correctly classifying `{python} n_correct` out of `{python} n_test` flowers. The confusion matrix in @tbl-confusion shows that `{python} int(confusion_counts.loc["setosa", "setosa"])` of the `{python} int(test_species_counts["setosa"])` setosa flowers, `{python} int(confusion_counts.loc["versicolor", "versicolor"])` of the `{python} int(test_species_counts["versicolor"])` versicolor flowers, and `{python} int(confusion_counts.loc["virginica", "virginica"])` of the `{python} int(test_species_counts["virginica"])` virginica flowers were classified correctly.
 
 @tbl-species-metrics reports precision, recall, and F1-score for each species. Support is the number of test observations for each species.
 
