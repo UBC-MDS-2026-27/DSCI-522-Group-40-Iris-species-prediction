@@ -33,6 +33,28 @@ test_metrics = pd.read_csv("../results/test_metrics.csv")
 confusion = pd.read_csv("../results/confusion_matrix.csv")
 species_metrics = pd.read_csv("../results/species_metrics.csv")
 
+sensitivity = pd.read_csv("../results/sensitivity_analysis.csv").iloc[0]
+
+n_overlap = int(sensitivity["Overlapping observations"])
+n_filtered = int(sensitivity["Filtered test size"])
+original_accuracy = sensitivity["Original accuracy"]
+filtered_accuracy = sensitivity["Filtered accuracy"]
+accuracy_difference = sensitivity["Accuracy difference (percentage points)"]
+
+if n_filtered == 0:
+    sensitivity_summary = (
+        "All test observations matched training measurements, "
+        "so filtered accuracy could not be calculated."
+    )
+else:
+    sensitivity_summary = (
+        f"After excluding overlapping observations, test accuracy "
+        f"changed from {original_accuracy:.2%} to "
+        f"{filtered_accuracy:.2%}, a difference of "
+        f"{accuracy_difference:+.2f} percentage points."
+    )
+
+
 n_total = len(iris_clean)
 n_species = iris_clean["species"].nunique()
 species_counts = iris_clean["species"].value_counts()
@@ -120,6 +142,8 @@ Three classification models were compared using scikit-learn [@pedregosa2011]: a
 
 We compared the models using five-fold cross-validation, evaluating their mean accuracy and variation across folds. Accuracy was chosen because the species are equally represented in the dataset. The model with the highest unrounded mean validation accuracy was selected, with the lower standard deviation used to break exact ties. Finally, the selected model was evaluated on the held-out test set using accuracy, a confusion matrix, and per-species precision, recall, and F1-scores.
 
+To investigate the potential impact of duplicate observations, we conducted a supplementary sensitivity analysis. Test observations whose four measurements exactly matched a training observation were excluded from the supplementary evaluation. The selected model was kept unchanged, and accuracy was recalculated on the remaining test observations. The original test set was retained for the primary evaluation.
+
 ### Exploratory data analysis (training data only)
 
 ```{python}
@@ -182,6 +206,8 @@ The results address our research question by evaluating how accurately iris spec
 The final model achieved `{python} f"{test_accuracy:.1%}"` test accuracy, correctly classifying `{python} n_correct` out of `{python} n_test` flowers. The model made `{python} n_incorrect` incorrect predictions. The confusion matrix in @tbl-confusion provides further insight into which species were correctly classified and where classification errors occurred.
 
 One limitation is the small dataset of `{python} n_total` flowers, with only `{python} n_test` used for testing. The analysis also assumes that the dataset is representative of future flowers, which may not be true. The equal representation of species and use of only four measurements may potentially make the model less reliable on other datasets.
+
+The number of test observations with measurements identical to training observations was `{python} n_overlap`, leaving `{python} n_filtered` observations for the supplementary evaluation. `{python} sensitivity_summary` This comparison helps assess the influence of overlapping observations on the reported test accuracy. However, it does not assess the effect of retraining the model using duplicate-aware splitting.
 
 Overall, the findings demonstrate that simple machine learning models can effectively classify iris species. Future work could test on larger datasets to determine whether this performance holds for more diverse flowers.
 

@@ -2314,6 +2314,7 @@ var requirejs,require,define;(function(global,setTimeout){var req,s,head,baseEle
 <p>Exploratory data analysis was performed only on the training data to avoid data leakage. We calculated the mean and standard deviation of each measurement by species, examined their distributions using histograms, and created a scatter plot comparing petal length and width.</p>
 <p>Three classification models were compared using scikit-learn <span class="citation" data-cites="pedregosa2011">(<a href="#ref-pedregosa2011" role="doc-biblioref"><span class="nocase">Pedregosa et al.</span> 2011</a>)</span>: a dummy classifier, k-nearest neighbours (kNN), and logistic regression. The dummy classifier provided a baseline. We tuned kNN and logistic regression using five-fold cross-validation on the training data. The measurements were standardized for kNN and logistic regression using pipelines to prevent data leakage during cross-validation.</p>
 <p>We compared the models using five-fold cross-validation, evaluating their mean accuracy and variation across folds. Accuracy was chosen because the species are equally represented in the dataset. The model with the highest unrounded mean validation accuracy was selected, with the lower standard deviation used to break exact ties. Finally, the selected model was evaluated on the held-out test set using accuracy, a confusion matrix, and per-species precision, recall, and F1-scores.</p>
+<p>To investigate the potential impact of duplicate observations, we conducted a supplementary sensitivity analysis. Test observations whose four measurements exactly matched a training observation were excluded from the supplementary evaluation. The selected model was kept unchanged, and accuracy was recalculated on the remaining test observations. The original test set was retained for the primary evaluation.</p>
 <section id="exploratory-data-analysis-training-data-only" class="level3">
 <h3 class="anchored" data-anchor-id="exploratory-data-analysis-training-data-only">Exploratory data analysis (training data only)</h3>
 <div class="cell" data-execution_count="2">
@@ -2327,53 +2328,53 @@ Table 1: Mean and standard deviation (cm) of each measurement by species in the
 <style type="text/css">
 </style>
 
-<table id="T_6858e" class="cell caption-top table table-sm table-striped small">
+<table id="T_5a281" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_6858e_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">species</th>
-<th id="T_6858e_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">sepal_length_mean</th>
-<th id="T_6858e_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">sepal_length_std</th>
-<th id="T_6858e_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">sepal_width_mean</th>
-<th id="T_6858e_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">sepal_width_std</th>
-<th id="T_6858e_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">petal_length_mean</th>
-<th id="T_6858e_level0_col6" class="col_heading level0 col6" data-quarto-table-cell-role="th">petal_length_std</th>
-<th id="T_6858e_level0_col7" class="col_heading level0 col7" data-quarto-table-cell-role="th">petal_width_mean</th>
-<th id="T_6858e_level0_col8" class="col_heading level0 col8" data-quarto-table-cell-role="th">petal_width_std</th>
+<th id="T_5a281_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">species</th>
+<th id="T_5a281_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">sepal_length_mean</th>
+<th id="T_5a281_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">sepal_length_std</th>
+<th id="T_5a281_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">sepal_width_mean</th>
+<th id="T_5a281_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">sepal_width_std</th>
+<th id="T_5a281_level0_col5" class="col_heading level0 col5" data-quarto-table-cell-role="th">petal_length_mean</th>
+<th id="T_5a281_level0_col6" class="col_heading level0 col6" data-quarto-table-cell-role="th">petal_length_std</th>
+<th id="T_5a281_level0_col7" class="col_heading level0 col7" data-quarto-table-cell-role="th">petal_width_mean</th>
+<th id="T_5a281_level0_col8" class="col_heading level0 col8" data-quarto-table-cell-role="th">petal_width_std</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_6858e_row0_col0" class="data row0 col0">setosa</td>
-<td id="T_6858e_row0_col1" class="data row0 col1">5.00</td>
-<td id="T_6858e_row0_col2" class="data row0 col2">0.34</td>
-<td id="T_6858e_row0_col3" class="data row0 col3">3.44</td>
-<td id="T_6858e_row0_col4" class="data row0 col4">0.41</td>
-<td id="T_6858e_row0_col5" class="data row0 col5">1.44</td>
-<td id="T_6858e_row0_col6" class="data row0 col6">0.19</td>
-<td id="T_6858e_row0_col7" class="data row0 col7">0.23</td>
-<td id="T_6858e_row0_col8" class="data row0 col8">0.09</td>
+<td id="T_5a281_row0_col0" class="data row0 col0">setosa</td>
+<td id="T_5a281_row0_col1" class="data row0 col1">5.00</td>
+<td id="T_5a281_row0_col2" class="data row0 col2">0.34</td>
+<td id="T_5a281_row0_col3" class="data row0 col3">3.44</td>
+<td id="T_5a281_row0_col4" class="data row0 col4">0.41</td>
+<td id="T_5a281_row0_col5" class="data row0 col5">1.44</td>
+<td id="T_5a281_row0_col6" class="data row0 col6">0.19</td>
+<td id="T_5a281_row0_col7" class="data row0 col7">0.23</td>
+<td id="T_5a281_row0_col8" class="data row0 col8">0.09</td>
 </tr>
 <tr class="even">
-<td id="T_6858e_row1_col0" class="data row1 col0">versicolor</td>
-<td id="T_6858e_row1_col1" class="data row1 col1">5.91</td>
-<td id="T_6858e_row1_col2" class="data row1 col2">0.50</td>
-<td id="T_6858e_row1_col3" class="data row1 col3">2.77</td>
-<td id="T_6858e_row1_col4" class="data row1 col4">0.32</td>
-<td id="T_6858e_row1_col5" class="data row1 col5">4.24</td>
-<td id="T_6858e_row1_col6" class="data row1 col6">0.44</td>
-<td id="T_6858e_row1_col7" class="data row1 col7">1.33</td>
-<td id="T_6858e_row1_col8" class="data row1 col8">0.21</td>
+<td id="T_5a281_row1_col0" class="data row1 col0">versicolor</td>
+<td id="T_5a281_row1_col1" class="data row1 col1">5.91</td>
+<td id="T_5a281_row1_col2" class="data row1 col2">0.50</td>
+<td id="T_5a281_row1_col3" class="data row1 col3">2.77</td>
+<td id="T_5a281_row1_col4" class="data row1 col4">0.32</td>
+<td id="T_5a281_row1_col5" class="data row1 col5">4.24</td>
+<td id="T_5a281_row1_col6" class="data row1 col6">0.44</td>
+<td id="T_5a281_row1_col7" class="data row1 col7">1.33</td>
+<td id="T_5a281_row1_col8" class="data row1 col8">0.21</td>
 </tr>
 <tr class="odd">
-<td id="T_6858e_row2_col0" class="data row2 col0">virginica</td>
-<td id="T_6858e_row2_col1" class="data row2 col1">6.53</td>
-<td id="T_6858e_row2_col2" class="data row2 col2">0.57</td>
-<td id="T_6858e_row2_col3" class="data row2 col3">2.97</td>
-<td id="T_6858e_row2_col4" class="data row2 col4">0.35</td>
-<td id="T_6858e_row2_col5" class="data row2 col5">5.49</td>
-<td id="T_6858e_row2_col6" class="data row2 col6">0.48</td>
-<td id="T_6858e_row2_col7" class="data row2 col7">2.04</td>
-<td id="T_6858e_row2_col8" class="data row2 col8">0.27</td>
+<td id="T_5a281_row2_col0" class="data row2 col0">virginica</td>
+<td id="T_5a281_row2_col1" class="data row2 col1">6.53</td>
+<td id="T_5a281_row2_col2" class="data row2 col2">0.57</td>
+<td id="T_5a281_row2_col3" class="data row2 col3">2.97</td>
+<td id="T_5a281_row2_col4" class="data row2 col4">0.35</td>
+<td id="T_5a281_row2_col5" class="data row2 col5">5.49</td>
+<td id="T_5a281_row2_col6" class="data row2 col6">0.48</td>
+<td id="T_5a281_row2_col7" class="data row2 col7">2.04</td>
+<td id="T_5a281_row2_col8" class="data row2 col8">0.27</td>
 </tr>
 </tbody>
 </table>
@@ -2416,37 +2417,37 @@ Table 2: 5-fold cross-validation accuracy on the training data.
 <style type="text/css">
 </style>
 
-<table id="T_23f2d" class="cell caption-top table table-sm table-striped small">
+<table id="T_c6171" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_23f2d_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
-<th id="T_23f2d_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Mean train accuracy</th>
-<th id="T_23f2d_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Mean validation accuracy</th>
-<th id="T_23f2d_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">SD validation accuracy</th>
-<th id="T_23f2d_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Selected hyperparameters</th>
+<th id="T_c6171_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
+<th id="T_c6171_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Mean train accuracy</th>
+<th id="T_c6171_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Mean validation accuracy</th>
+<th id="T_c6171_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">SD validation accuracy</th>
+<th id="T_c6171_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Selected hyperparameters</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_23f2d_row0_col0" class="data row0 col0">Dummy (most frequent)</td>
-<td id="T_23f2d_row0_col1" class="data row0 col1">0.333</td>
-<td id="T_23f2d_row0_col2" class="data row0 col2">0.333</td>
-<td id="T_23f2d_row0_col3" class="data row0 col3">0.000</td>
-<td id="T_23f2d_row0_col4" class="data row0 col4">{}</td>
+<td id="T_c6171_row0_col0" class="data row0 col0">Dummy (most frequent)</td>
+<td id="T_c6171_row0_col1" class="data row0 col1">0.333</td>
+<td id="T_c6171_row0_col2" class="data row0 col2">0.333</td>
+<td id="T_c6171_row0_col3" class="data row0 col3">0.000</td>
+<td id="T_c6171_row0_col4" class="data row0 col4">{}</td>
 </tr>
 <tr class="even">
-<td id="T_23f2d_row1_col0" class="data row1 col0">k-nearest neighbours</td>
-<td id="T_23f2d_row1_col1" class="data row1 col1">0.962</td>
-<td id="T_23f2d_row1_col2" class="data row1 col2">0.971</td>
-<td id="T_23f2d_row1_col3" class="data row1 col3">0.023</td>
-<td id="T_23f2d_row1_col4" class="data row1 col4">{&quot;kneighborsclassifier__n_neighbors&quot;: 3, &quot;kneighborsclassifier__weights&quot;: &quot;uniform&quot;}</td>
+<td id="T_c6171_row1_col0" class="data row1 col0">k-nearest neighbours</td>
+<td id="T_c6171_row1_col1" class="data row1 col1">0.962</td>
+<td id="T_c6171_row1_col2" class="data row1 col2">0.971</td>
+<td id="T_c6171_row1_col3" class="data row1 col3">0.023</td>
+<td id="T_c6171_row1_col4" class="data row1 col4">{&quot;kneighborsclassifier__n_neighbors&quot;: 3, &quot;kneighborsclassifier__weights&quot;: &quot;uniform&quot;}</td>
 </tr>
 <tr class="odd">
-<td id="T_23f2d_row2_col0" class="data row2 col0">Logistic regression</td>
-<td id="T_23f2d_row2_col1" class="data row2 col1">0.981</td>
-<td id="T_23f2d_row2_col2" class="data row2 col2">0.981</td>
-<td id="T_23f2d_row2_col3" class="data row2 col3">0.038</td>
-<td id="T_23f2d_row2_col4" class="data row2 col4">{&quot;logisticregression__C&quot;: 100}</td>
+<td id="T_c6171_row2_col0" class="data row2 col0">Logistic regression</td>
+<td id="T_c6171_row2_col1" class="data row2 col1">0.981</td>
+<td id="T_c6171_row2_col2" class="data row2 col2">0.981</td>
+<td id="T_c6171_row2_col3" class="data row2 col3">0.038</td>
+<td id="T_c6171_row2_col4" class="data row2 col4">{&quot;logisticregression__C&quot;: 100}</td>
 </tr>
 </tbody>
 </table>
@@ -2470,17 +2471,17 @@ Table 3: Final model performance on the held-out test set.
 <style type="text/css">
 </style>
 
-<table id="T_95ff8" class="cell caption-top table table-sm table-striped small">
+<table id="T_7a037" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_95ff8_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
-<th id="T_95ff8_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Accuracy</th>
+<th id="T_7a037_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Model</th>
+<th id="T_7a037_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Accuracy</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_95ff8_row0_col0" class="data row0 col0">Logistic regression</td>
-<td id="T_95ff8_row0_col1" class="data row0 col1">0.956</td>
+<td id="T_7a037_row0_col0" class="data row0 col0">Logistic regression</td>
+<td id="T_7a037_row0_col1" class="data row0 col1">0.956</td>
 </tr>
 </tbody>
 </table>
@@ -2500,33 +2501,33 @@ Table 4: Confusion matrix of the selected model on the test set.
 <style type="text/css">
 </style>
 
-<table id="T_b1ace" class="cell caption-top table table-sm table-striped small">
+<table id="T_94963" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_b1ace_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Actual species</th>
-<th id="T_b1ace_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">setosa</th>
-<th id="T_b1ace_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">versicolor</th>
-<th id="T_b1ace_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">virginica</th>
+<th id="T_94963_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Actual species</th>
+<th id="T_94963_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">setosa</th>
+<th id="T_94963_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">versicolor</th>
+<th id="T_94963_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">virginica</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_b1ace_row0_col0" class="data row0 col0">setosa</td>
-<td id="T_b1ace_row0_col1" class="data row0 col1">15</td>
-<td id="T_b1ace_row0_col2" class="data row0 col2">0</td>
-<td id="T_b1ace_row0_col3" class="data row0 col3">0</td>
+<td id="T_94963_row0_col0" class="data row0 col0">setosa</td>
+<td id="T_94963_row0_col1" class="data row0 col1">15</td>
+<td id="T_94963_row0_col2" class="data row0 col2">0</td>
+<td id="T_94963_row0_col3" class="data row0 col3">0</td>
 </tr>
 <tr class="even">
-<td id="T_b1ace_row1_col0" class="data row1 col0">versicolor</td>
-<td id="T_b1ace_row1_col1" class="data row1 col1">0</td>
-<td id="T_b1ace_row1_col2" class="data row1 col2">15</td>
-<td id="T_b1ace_row1_col3" class="data row1 col3">0</td>
+<td id="T_94963_row1_col0" class="data row1 col0">versicolor</td>
+<td id="T_94963_row1_col1" class="data row1 col1">0</td>
+<td id="T_94963_row1_col2" class="data row1 col2">15</td>
+<td id="T_94963_row1_col3" class="data row1 col3">0</td>
 </tr>
 <tr class="odd">
-<td id="T_b1ace_row2_col0" class="data row2 col0">virginica</td>
-<td id="T_b1ace_row2_col1" class="data row2 col1">0</td>
-<td id="T_b1ace_row2_col2" class="data row2 col2">2</td>
-<td id="T_b1ace_row2_col3" class="data row2 col3">13</td>
+<td id="T_94963_row2_col0" class="data row2 col0">virginica</td>
+<td id="T_94963_row2_col1" class="data row2 col1">0</td>
+<td id="T_94963_row2_col2" class="data row2 col2">2</td>
+<td id="T_94963_row2_col3" class="data row2 col3">13</td>
 </tr>
 </tbody>
 </table>
@@ -2546,37 +2547,37 @@ Table 5: Precision, recall, F1-score, and support by species on the held-out te
 <style type="text/css">
 </style>
 
-<table id="T_ead5f" class="cell caption-top table table-sm table-striped small">
+<table id="T_b82fe" class="cell caption-top table table-sm table-striped small">
 <thead>
 <tr class="header">
-<th id="T_ead5f_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Species</th>
-<th id="T_ead5f_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Precision</th>
-<th id="T_ead5f_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Recall</th>
-<th id="T_ead5f_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">F1-score</th>
-<th id="T_ead5f_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Support</th>
+<th id="T_b82fe_level0_col0" class="col_heading level0 col0" data-quarto-table-cell-role="th">Species</th>
+<th id="T_b82fe_level0_col1" class="col_heading level0 col1" data-quarto-table-cell-role="th">Precision</th>
+<th id="T_b82fe_level0_col2" class="col_heading level0 col2" data-quarto-table-cell-role="th">Recall</th>
+<th id="T_b82fe_level0_col3" class="col_heading level0 col3" data-quarto-table-cell-role="th">F1-score</th>
+<th id="T_b82fe_level0_col4" class="col_heading level0 col4" data-quarto-table-cell-role="th">Support</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td id="T_ead5f_row0_col0" class="data row0 col0">setosa</td>
-<td id="T_ead5f_row0_col1" class="data row0 col1">1.000</td>
-<td id="T_ead5f_row0_col2" class="data row0 col2">1.000</td>
-<td id="T_ead5f_row0_col3" class="data row0 col3">1.000</td>
-<td id="T_ead5f_row0_col4" class="data row0 col4">15</td>
+<td id="T_b82fe_row0_col0" class="data row0 col0">setosa</td>
+<td id="T_b82fe_row0_col1" class="data row0 col1">1.000</td>
+<td id="T_b82fe_row0_col2" class="data row0 col2">1.000</td>
+<td id="T_b82fe_row0_col3" class="data row0 col3">1.000</td>
+<td id="T_b82fe_row0_col4" class="data row0 col4">15</td>
 </tr>
 <tr class="even">
-<td id="T_ead5f_row1_col0" class="data row1 col0">versicolor</td>
-<td id="T_ead5f_row1_col1" class="data row1 col1">0.882</td>
-<td id="T_ead5f_row1_col2" class="data row1 col2">1.000</td>
-<td id="T_ead5f_row1_col3" class="data row1 col3">0.938</td>
-<td id="T_ead5f_row1_col4" class="data row1 col4">15</td>
+<td id="T_b82fe_row1_col0" class="data row1 col0">versicolor</td>
+<td id="T_b82fe_row1_col1" class="data row1 col1">0.882</td>
+<td id="T_b82fe_row1_col2" class="data row1 col2">1.000</td>
+<td id="T_b82fe_row1_col3" class="data row1 col3">0.938</td>
+<td id="T_b82fe_row1_col4" class="data row1 col4">15</td>
 </tr>
 <tr class="odd">
-<td id="T_ead5f_row2_col0" class="data row2 col0">virginica</td>
-<td id="T_ead5f_row2_col1" class="data row2 col1">1.000</td>
-<td id="T_ead5f_row2_col2" class="data row2 col2">0.867</td>
-<td id="T_ead5f_row2_col3" class="data row2 col3">0.929</td>
-<td id="T_ead5f_row2_col4" class="data row2 col4">15</td>
+<td id="T_b82fe_row2_col0" class="data row2 col0">virginica</td>
+<td id="T_b82fe_row2_col1" class="data row2 col1">1.000</td>
+<td id="T_b82fe_row2_col2" class="data row2 col2">0.867</td>
+<td id="T_b82fe_row2_col3" class="data row2 col3">0.929</td>
+<td id="T_b82fe_row2_col4" class="data row2 col4">15</td>
 </tr>
 </tbody>
 </table>
@@ -2596,6 +2597,7 @@ Table 5: Precision, recall, F1-score, and support by species on the held-out te
 <p>The results address our research question by evaluating how accurately iris species can be predicted using sepal and petal measurements. K-nearest neighbours and logistic regression achieved mean cross-validation accuracies of 97.1% and 98.1%, respectively, compared with the dummy classifier’s 33.3%. The selected model was Logistic regression because it achieved the highest mean cross-validation accuracy.</p>
 <p>The final model achieved 95.6% test accuracy, correctly classifying 43 out of 45 flowers. The model made 2 incorrect predictions. The confusion matrix in <a href="#tbl-confusion" class="quarto-xref">Table 4</a> provides further insight into which species were correctly classified and where classification errors occurred.</p>
 <p>One limitation is the small dataset of 150 flowers, with only 45 used for testing. The analysis also assumes that the dataset is representative of future flowers, which may not be true. The equal representation of species and use of only four measurements may potentially make the model less reliable on other datasets.</p>
+<p>The number of test observations with measurements identical to training observations was 1, leaving 44 observations for the supplementary evaluation. After excluding overlapping observations, test accuracy changed from 95.56% to 95.45%, a difference of -0.10 percentage points. This comparison helps assess the influence of overlapping observations on the reported test accuracy. However, it does not assess the effect of retraining the model using duplicate-aware splitting.</p>
 <p>Overall, the findings demonstrate that simple machine learning models can effectively classify iris species. Future work could test on larger datasets to determine whether this performance holds for more diverse flowers.</p>
 </section>
 <section id="references" class="level2 unnumbered">
