@@ -1,4 +1,5 @@
 """Train and evaluate classifiers on the Iris dataset."""
+
 import sys
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from sklearn.metrics import accuracy_score
 # Allow this script to import from src when run directly.
 sys.path.append(str(Path(__file__).resolve().parents[1]))
 from src.select_best_model import select_best_model
+
 
 @click.command()
 @click.option(
