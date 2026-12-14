@@ -33,8 +33,7 @@ def calculate_summary_statistics(train_df: pd.DataFrame) -> pd.DataFrame:
     summary_table = train_df.groupby("species").agg(["mean", "std"]).round(2)
 
     summary_table.columns = [
-        f"{measurement}_{statistic}"
-        for measurement, statistic in summary_table.columns
+        f"{measurement}_{statistic}" for measurement, statistic in summary_table.columns
     ]
 
     return summary_table

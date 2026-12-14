@@ -12,6 +12,7 @@ sys.path.append(str(Path(__file__).resolve().parents[1]))
 
 from src.calculate_summary_statistics import calculate_summary_statistics
 
+
 @click.command()
 @click.option(
     "--input-path",
