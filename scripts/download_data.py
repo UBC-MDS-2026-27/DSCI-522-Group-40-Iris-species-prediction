@@ -3,8 +3,13 @@
 The file is saved exactly as it is served, without any cleaning.
 """
 
+import os
+import sys
+
 import click
-import requests
+
+sys.path.append(os.path.join(os.path.dirname(__file__), ".."))
+from src.download_data import download_data
 
 
 @click.command()
@@ -17,11 +22,7 @@ import requests
 )
 def main(url, write_to):
     """Download the raw Iris data from URL and save it to WRITE_TO."""
-    response = requests.get(url, timeout=30)
-    response.raise_for_status()
-
-    with open(write_to, "wb") as f:
-        f.write(response.content)
+    download_data(url, write_to)
 
 
 if __name__ == "__main__":
