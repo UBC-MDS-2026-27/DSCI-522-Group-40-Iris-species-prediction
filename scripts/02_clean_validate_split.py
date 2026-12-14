@@ -66,19 +66,19 @@ def main(input_path, output_dir, test_size, seed, expected_count):
                 "Invalid file format: expected five comma-separated fields."
             )
 
-    iris = pd.read_csv(input_path, header=None, names=column_names)
+    # Load the headerless dataset before assigning column names.
+    try:
+        iris = pd.read_csv(input_path, header=None)
+    except pd.errors.EmptyDataError as exc:
+        raise ValueError(
+            "The dataset contains no data or has empty observations."
+        ) from exc
 
-    # Check 2: Validate column names.
-    expected_columns = [
-        "sepal_length",
-        "sepal_width",
-        "petal_length",
-        "petal_width",
-        "species",
-    ]
+    # Check 2: Validate the number of columns before assigning names.
+    if iris.shape[1] != len(column_names):
+        raise ValueError("The dataset does not contain the expected five columns.")
 
-    if list(iris.columns) != expected_columns:
-        raise ValueError("The dataset does not contain the expected column names.")
+    iris.columns = column_names
 
     # Check 3: Check for empty observations.
     if iris.empty or iris.isna().all(axis=1).any():
