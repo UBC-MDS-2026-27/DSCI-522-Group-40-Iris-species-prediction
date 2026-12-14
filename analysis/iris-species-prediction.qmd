@@ -123,7 +123,7 @@ We compared the models using five-fold cross-validation, evaluating their mean a
 #| label: tbl-summary
 #| tbl-cap: "Mean and standard deviation (cm) of each measurement by species in the training data."
 
-summary_table
+summary_table.style.hide(axis="index").format(precision=2)
 ```
 
 ![Distribution of each flower measurement by species in the training data.](../results/feature_distributions.png){#fig-distributions}
@@ -136,7 +136,7 @@ summary_table
 #| label: tbl-cv
 #| tbl-cap: "5-fold cross-validation accuracy on the training data."
 
-cv_results.round(3)
+cv_results.style.hide(axis="index").format(precision=3)
 ```
 
 ## Results
@@ -145,14 +145,14 @@ cv_results.round(3)
 #| label: tbl-test-metrics
 #| tbl-cap: "Final model performance on the held-out test set."
 
-test_metrics.round(3)
+test_metrics.style.hide(axis="index").format(precision=3)
 ```
 
 ```{python}
 #| label: tbl-confusion
 #| tbl-cap: "Confusion matrix of the selected model on the test set."
 
-confusion
+confusion.style.hide(axis="index")
 ```
 
 The exploratory data analysis revealed differences in flower measurements across the iris species. As shown in @tbl-summary, setosa had the smallest average petal length (`{python} f"{setosa_length:.2f}"` cm) and width (`{python} f"{setosa_width:.2f}"` cm), followed by versicolor (`{python} f"{versicolor_length:.2f}"` cm and `{python} f"{versicolor_width:.2f}"` cm) and virginica (`{python} f"{virginica_length:.2f}"` cm and `{python} f"{virginica_width:.2f}"` cm). The distributions in @fig-distributions showed that petal measurements separated the species more clearly than sepal measurements, which had lots of overlap. Similarly, the scatter plot in @fig-petals showed that setosa formed a distinct cluster, while versicolor and virginica had more overlap. These findings suggest that petal measurements are particularly useful for distinguishing iris species.
