@@ -6,6 +6,14 @@
 
 Milestones 1 and 2 both received full marks, with no corrective feedback from the TAs.
 
+Milestone 3 received 99/100, with feedback identifying that the column-name validation check in `scripts/02_clean_validate_split.py` could never fail.
+
+- **Column validation:** Removed the redundant column-name comparison and implemented validation of the actual parsed column count before assigning column names. Since the original UCI Iris dataset is headerless, this provides a meaningful structural validation check.
+  - Added three automated tests covering insufficient columns, excessive columns, and incorrect parsed column counts.
+  - All 24 automated tests passed inside Docker.
+  - Contributor: @ParvaFarsani
+  - Pull request: [#120](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/120)
+  - Status: Merged.
 
 ### Peer review feedback
 
