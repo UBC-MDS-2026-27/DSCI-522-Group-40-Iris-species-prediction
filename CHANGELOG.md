@@ -10,7 +10,7 @@ Milestone 3 received 99/100, with feedback identifying that the column-name vali
 
 - **Column validation:** Removed the redundant column-name comparison and implemented validation of the actual parsed column count before assigning column names. Since the original UCI Iris dataset is headerless, this provides a meaningful structural validation check.
   - Added three automated tests covering insufficient columns, excessive columns, and incorrect parsed column counts.
-  - All 24 automated tests passed inside Docker.
+  - All 24 automated tests passed inside Docker at the time of implementation.
   - Contributor: @ParvaFarsani
   - Pull request: [#120](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/120)
   - Status: Merged.
@@ -46,59 +46,170 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
 - **@Lindalab:** Include precision, recall, and F1-score for each species.
 - **@yuvrajwalia23:** Use unrounded cross-validation scores for model selection.
 - **@lsfe9:** Add automated tests for model evaluation.
+
 ### Implementation of peer review feedback
 
 #### Data cleaning and validation
 
-- **Configurable class counts:** Extracted the class-count validation logic into a reusable function and made the expected number of observations per species configurable, with a default of 50. Added six automated unit tests, all of which passed in Docker.
+- **Configurable class counts:** Extracted the class-count validation logic into a reusable function and made the expected number of observations per species configurable, with a default of 50. Added six automated unit tests.
+
   - Reviewer: @yuvrajwalia23
   - Contributor: @ParvaFarsani
   - Pull request: [#103](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/103)
   - Status: Merged.
 
-- **Blank-row validation:** Improved validation to detect leading, internal, and multiple trailing blank rows. One trailing blank line is intentionally allowed to maintain compatibility with the original UCI Iris dataset. Added six automated integration tests, all of which passed in Docker.
+- **Blank-row validation:** Improved validation to detect leading, internal, and multiple trailing blank rows. One trailing blank line is intentionally allowed to maintain compatibility with the original UCI Iris dataset. Added six automated integration tests.
+
   - Reviewer: @yuvrajwalia23
   - Contributor: @ParvaFarsani
   - Pull request: [#104](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/104)
   - Status: Merged.
 
+- **Independent test fixture:** Removed the blank-row validation tests' dependency on the downloaded raw dataset after generated data files were removed from version control. Added a dedicated test fixture and preserved all six existing test cases. Verified that `make test` succeeds without first running `make all`.
+
+  - Contributor: @ParvaFarsani
+  - Issue identified by: @cfigue09
+  - Pull request: [#127](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/127)
+  - Status: Merged.
+
 #### Data download and computational environment
 
 - **Automated testing environment:** Added pytest to the project dependencies and updated the Docker environment to support automated testing.
+
   - Supports automated testing feedback from @adnan-ali-syed and @lsfe9.
   - Contributor: @cfigue09
   - Pull request: [#99](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/99)
   - Status: Merged.
 
-- **Automatic download directory creation:** Refactored the data download logic into a reusable function that automatically creates the destination directory if it does not exist. Added five automated tests, all of which passed in Docker.
+- **Automatic download directory creation:** Refactored the data download logic into a reusable function that automatically creates the destination directory if it does not exist. Added five automated tests.
+
   - Reviewer: @adnan-ali-syed
   - Contributor: @cfigue09
   - Pull request: [#115](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/115)
   - Status: Merged.
 
-- **Workflow automation:** Added a Makefile with `all`, `clean`, `publish`, and `test` targets to automate the analysis workflow. Configured file dependencies to avoid unnecessary execution, updated `.gitignore` to exclude generated files, and simplified the reproduction instructions in README.md. Verified the analysis and cleanup workflow inside Docker.
+- **Workflow automation:** Added a Makefile with `all`, `clean`, `publish`, and `test` targets to automate the analysis workflow. Configured file dependencies to avoid unnecessary execution, updated `.gitignore` to exclude generated files, and simplified the reproduction instructions in README.md.
+
   - Addresses the Milestone 4 workflow automation requirement.
   - Contributor: @cfigue09
   - Pull request: [#117](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/117)
-  - Status: In review.
+  - Status: Merged.
 
 #### Analysis report
 
 - **Dynamic numerical results:** Replaced hardcoded numerical results with inline Python expressions that retrieve sample sizes, model accuracies, standard deviations, classification counts, and summary statistics from generated analysis outputs. Centralized CSV loading and removed redundant code. Following internal PR review, also made the selected model name, test accuracy, model selection rationale, confusion matrix caption, and corresponding interpretation dynamic.
+
   - Reviewer: @adnan-ali-syed
   - Contributor: @Nick-Petersen
   - Pull request: [#116](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/116)
   - Status: Merged.
-  - Further verification: Rerender the report after integrating hyperparameter tuning to ensure the updated results and interpretation remain consistent.
+
+- **Author affiliations and dataset DOI:** Added University of British Columbia affiliations for all four authors and included the Iris dataset DOI in the bibliography.
+
+  - Reviewers: @adnan-ali-syed, @lsfe9, and @Lindalab
+  - Contributor: @Nick-Petersen
+  - Pull request: [#119](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/119)
+  - Status: Merged.
+
+- **Table formatting:** Removed unnecessary row indices from the report tables to improve readability.
+
+  - Reviewer: @lsfe9
+  - Contributor: @Nick-Petersen
+  - Pull request: [#122](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/122)
+  - Status: Merged.
+
+- **Code visibility:** Hid Python code in the rendered report while preserving dynamically generated results and analysis outputs.
+
+  - Reviewer: @lsfe9
+  - Contributor: @Nick-Petersen
+  - Pull request: [#123](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/123)
+  - Status: Merged.
+
+- **Research motivation:** Expanded the introduction to explain the importance of species classification in biology and taxonomy, the challenges associated with overlapping physical measurements, and the relevance of comparing simple machine learning models.
+
+  - Reviewer: @Lindalab
+  - Contributor: @Nick-Petersen
+  - Pull request: [#125](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/125)
+  - Status: Merged.
+
+#### Exploratory data analysis
+
+- **Reusable summary statistics function:** Extracted the calculation of exploratory summary statistics into a reusable function, integrated it into the EDA script, added five automated tests, and updated the corresponding Makefile dependency.
+  - Addresses the Milestone 4 reusable function and testing requirements.
+  - Contributor: @Nick-Petersen
+  - Pull request: [#121](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/121)
+  - Status: Merged.
 
 #### Model evaluation
 
 - **Model selection and automated testing:** Extracted model selection into a reusable function that compares unrounded cross-validation scores and uses lower standard deviation to break exact ties. Added four automated tests.
+
   - Reviewers: @yuvrajwalia23 and @lsfe9
   - Contributor: @AlexHe03
   - Pull request: [#109](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/109)
   - Status: Merged.
 
+- **Hyperparameter tuning and per-species evaluation:** Implemented hyperparameter tuning for k-nearest neighbours and logistic regression using five-fold cross-validation on the training data. Saved selected hyperparameters and calculated precision, recall, F1-score, and support for each species on the held-out test set. Integrated these results into the analysis report and updated the workflow dependencies.
+
+  - Reviewer: @Lindalab
+  - Contributor: @AlexHe03
+  - Pull request: [#124](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/124)
+  - Status: Merged.
+
+### Additional report corrections
+
+During the final internal report review, NumPy integer representations such as `np.int64(43)` were identified in dynamically generated text. These values were converted to standard Python integers without hardcoding the results. The Methods section was also updated to accurately describe parsed-column-count validation and per-species evaluation metrics.
+
+- Contributor: @ParvaFarsani
+- Testing: The report was successfully regenerated inside Docker, the rendered numerical values were reviewed, and all 29 automated tests passed.
+- Status: Merged
+
+### Peer review suggestions deferred or partially addressed
+
+- **Optional Docker SSH and Git configuration:** @Lindalab suggested making SSH and Git configuration optional for users reproducing the analysis. The team retained the existing read-only mounts because they support the development workflow, including connecting Positron to the container and making Git commits from within it. According to the team's testing, these mounts do not interfere with `make all`, `make clean`, or `make test`. Changing the Docker configuration shortly before submission would require additional cross-platform testing on Windows and macOS.
+
+  - Status: Deferred to future work.
+  - Proposed improvement: Move development-specific SSH and Git mounts into a separate Docker Compose configuration file.
+
+- **Duplicate observations:** @adnan-ali-syed raised concerns about identical observations appearing in both the training and test sets. The existing analysis identifies duplicate observations and reports a warning. Duplicates are retained because different flowers may have identical recorded measurements. However, this does not eliminate the potential impact of identical observations across the two datasets.
+
+  - Status: Partially addressed; a separate sensitivity analysis has not been verified.
+  - Proposed improvement: Compare model performance using duplicate-aware splitting or an appropriate deduplication strategy.
+
+- **Additional data validation and splitting tests:** @adnan-ali-syed and @lsfe9 recommended broader automated testing of data validation and splitting. Automated tests were added for class counts, blank rows, invalid column counts, and missing species categories. Dedicated tests for missing measurement values and stratified splitting have not been confirmed.
+
+  - Status: Partially addressed.
+  - Proposed improvement: Extend automated test coverage to these remaining validation and splitting behaviours.
+
+### Reusable functions and automated testing
+
+All four team members contributed reusable functions integrated into the analysis workflow.
+
+| Contributor    | Function                         | Automated tests | Pull request |
+| -------------- | -------------------------------- | --------------: | ------------ |
+| @ParvaFarsani  | `validate_class_counts()`        |               6 | #103         |
+| @cfigue09      | `download_data()`                |               5 | #115         |
+| @AlexHe03      | `select_best_model()`            |               4 | #109         |
+| @Nick-Petersen | `calculate_summary_statistics()` |               5 | #121         |
+
+An additional nine integration tests cover blank-row and column-count validation.
+
 ### Integration testing
 
-After merging PRs #103, #104, and #109, the complete automated test suite was rerun on the main branch inside Docker. All 16 tests passed, confirming that the class-count validation, blank-row validation, and model selection changes work together successfully.
+The automated test suite was executed inside Docker using `make test`.
+
+| Test module                            | Tests passed |
+| -------------------------------------- | -----------: |
+| `test_blank_row_validation.py`         |            6 |
+| `test_calculate_summary_statistics.py` |            5 |
+| `test_column_validation.py`            |            3 |
+| `test_download_data.py`                |            5 |
+| `test_select_best_model.py`            |            4 |
+| `test_validate_class_counts.py`        |            6 |
+| **Total**                              |       **29** |
+
+All 29 automated tests passed in the latest local Docker test run. The report was also successfully regenerated and reviewed after integrating hyperparameter tuning and per-species evaluation metrics.
+
+### AI disclosure
+
+ChatGPT assisted with organizing peer-review feedback, tracking pull requests, reviewing implementation details, and drafting and revising this changelog. The content was reviewed and verified by @ParvaFarsani.
