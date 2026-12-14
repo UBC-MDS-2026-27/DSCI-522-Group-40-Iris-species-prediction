@@ -6,6 +6,7 @@
 
 Milestones 1 and 2 both received full marks, with no corrective feedback from the TAs.
 
+
 ### Peer review feedback
 
 Feedback was collected from all four reviewers in [Peer Review Issue #3](https://github.com/UBC-MDS-2026-27/data-analysis-review-2026/issues/3). Overlapping suggestions have been consolidated and grouped by area.
@@ -45,13 +46,13 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
   - Reviewer: @yuvrajwalia23
   - Contributor: @ParvaFarsani
   - Pull request: [#103](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/103)
-  - Status: Awaiting merge.
+  - Status: Merged.
 
 - **Blank-row validation:** Improved validation to detect leading, internal, and multiple trailing blank rows. One trailing blank line is intentionally allowed to maintain compatibility with the original UCI Iris dataset. Added six automated integration tests, all of which passed in Docker.
   - Reviewer: @yuvrajwalia23
   - Contributor: @ParvaFarsani
   - Pull request: [#104](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/104)
-  - Status: Awaiting merge.
+  - Status: Merged.
 
 #### Data download and computational environment
 
@@ -65,7 +66,7 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
   - Reviewer: @adnan-ali-syed
   - Contributor: @cfigue09
   - Pull request: [#115](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/115)
-  - Status: Approved, awaiting merge.
+  - Status: Merged.
 
 - **Workflow automation:** Added a Makefile with `all`, `clean`, `publish`, and `test` targets to automate the analysis workflow. Configured file dependencies to avoid unnecessary execution, updated `.gitignore` to exclude generated files, and simplified the reproduction instructions in README.md. Verified the analysis and cleanup workflow inside Docker.
   - Addresses the Milestone 4 workflow automation requirement.
@@ -79,7 +80,7 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
   - Reviewer: @adnan-ali-syed
   - Contributor: @Nick-Petersen
   - Pull request: [#116](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/116)
-  - Status: Approved, awaiting merge.
+  - Status: Merged.
   - Further verification: Rerender the report after integrating hyperparameter tuning to ensure the updated results and interpretation remain consistent.
 
 #### Model evaluation
@@ -88,4 +89,8 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
   - Reviewers: @yuvrajwalia23 and @lsfe9
   - Contributor: @AlexHe03
   - Pull request: [#109](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/109)
-  - Status: Awaiting merge.
+  - Status: Merged.
+
+### Integration testing
+
+After merging PRs #103, #104, and #109, the complete automated test suite was rerun on the main branch inside Docker. All 16 tests passed, confirming that the class-count validation, blank-row validation, and model selection changes work together successfully.
