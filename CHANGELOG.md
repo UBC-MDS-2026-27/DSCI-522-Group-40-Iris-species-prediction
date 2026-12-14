@@ -72,6 +72,17 @@ Feedback was collected from all four reviewers in [Peer Review Issue #3](https:/
   - Pull request: [#127](https://github.com/UBC-MDS-2026-27/DSCI-522-Group-40-Iris-species-prediction/pull/127)
   - Status: Merged.
 
+- **Duplicate observations:** Investigated the concern raised by @adnan-ali-syed regarding identical observations appearing in both the training and test sets. Using the original stratified 70/30 split and random seed of 522, we identified three duplicate observations in the dataset, with one identical observation shared across the training and test sets.
+
+  A sensitivity analysis was conducted by excluding the overlapping observation from the test set while keeping the trained logistic regression model unchanged. Test accuracy decreased from 95.56% to 95.45%, a difference of approximately 0.10 percentage points.
+
+  These findings suggest that the overlapping observation has a negligible impact on the reported test accuracy for the current split. The original dataset and primary analysis were retained.
+
+  - Contributor: @ParvaFarsani
+  - Status: Addressed through sensitivity analysis.
+  - Reproducibility: The sensitivity analysis was performed inside Docker using the existing Iris test fixture.
+  - Limitation: The analysis evaluates the existing trained model rather than retraining using duplicate-aware splitting.
+
 #### Data download and computational environment
 
 - **Automated testing environment:** Added pytest to the project dependencies and updated the Docker environment to support automated testing.
@@ -170,11 +181,6 @@ During the final internal report review, NumPy integer representations such as `
 
   - Status: Deferred to future work.
   - Proposed improvement: Move development-specific SSH and Git mounts into a separate Docker Compose configuration file.
-
-- **Duplicate observations:** @adnan-ali-syed raised concerns about identical observations appearing in both the training and test sets. The existing analysis identifies duplicate observations and reports a warning. Duplicates are retained because different flowers may have identical recorded measurements. However, this does not eliminate the potential impact of identical observations across the two datasets.
-
-  - Status: Partially addressed; a separate sensitivity analysis has not been verified.
-  - Proposed improvement: Compare model performance using duplicate-aware splitting or an appropriate deduplication strategy.
 
 - **Additional data validation and splitting tests:** @adnan-ali-syed and @lsfe9 recommended broader automated testing of data validation and splitting. Automated tests were added for class counts, blank rows, invalid column counts, and missing species categories. Dedicated tests for missing measurement values and stratified splitting have not been confirmed.
 
