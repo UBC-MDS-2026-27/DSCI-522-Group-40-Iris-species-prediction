@@ -12,8 +12,8 @@ main = runpy.run_path(str(ROOT / "scripts/02_clean_validate_split.py"))["main"]
 
 @pytest.fixture
 def iris_data():
-    """Load the original dataset without trailing blank rows."""
-    return (ROOT / "data/raw/iris.data").read_text().rstrip() + "\n"
+    """Load the test fixture without trailing blank rows."""
+    return (ROOT / "tests/fixtures/iris.data").read_text().rstrip() + "\n"
 
 
 @pytest.mark.parametrize(
